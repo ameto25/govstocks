@@ -104,6 +104,13 @@ Recomendación: empezar con **A**. Si hace falta más rapidez o hay bloqueos, pa
 | 4 | ¿Proveedor de precios? | **Gratuito con límites**, pero ver el conflicto de abajo. |
 | 5 | ¿Cuenta de GitHub? | **Crearás una nueva** en github.com. Este PC todavía no tiene git ni Node instalados. |
 
+### Estado (27-11-2026)
+
+- Instalados con winget: Git 2.56.1, Node.js 26.13.1 y GitHub CLI (`gh`) 2.106.0.
+- Repositorio git local creado en la rama `main`. Primer commit `98d3db2`, firmado como `ameto25` con la dirección privada de GitHub.
+- Cuenta de GitHub creada: `ameto25`.
+- **Siguiente paso:** terminar el inicio de sesión de `gh`. En la terminal, ejecuta `gh auth login --hostname github.com --git-protocol https --web`, responde **Y**, copia el código y autorízalo en el navegador. Después se crea el repositorio privado `govstocks`, se sube el commit y empieza la Fase 1.
+
 ### Conflicto entre las decisiones 1 y 4
 
 Según una búsqueda del 27-11-2026, ningún proveedor conocido permite mostrar precios en una web comercial con su plan gratuito. Los planes gratis de Alpha Vantage, Twelve Data, Tiingo, Marketstack, EODHD, Finnhub y Massive (antes Polygon.io) son para uso personal, interno o no comercial. Algunos planes baratos sí incluyen uso comercial (por ejemplo, el plan de 9,99 $/mes de Marketstack, según una comparativa), pero los planes con derechos de "display & redistribution" pueden ser mucho más caros. Las fuentes son blogs de comparativas y no coinciden en todo: hay que leer las condiciones actuales de cada proveedor antes de elegir.
