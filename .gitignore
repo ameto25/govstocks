@@ -6,3 +6,4 @@ cache/
 
 # Node.js (proceso de datos)
 node_modules/
+snapshot-out/
