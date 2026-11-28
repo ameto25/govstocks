@@ -1,0 +1,8 @@
+# Datos descargados: se regeneran solos
+cache/
+
+# Ajustes locales de Claude Code
+.claude/settings.local.json
+
+# Node.js (proceso de datos)
+node_modules/

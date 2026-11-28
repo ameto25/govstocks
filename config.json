@@ -1,0 +1,21 @@
+{
+  "userAgent": "GovStocks/1.0 (personal research; admin@example.com)",
+  "investors": [
+    { "cik": "1067983", "person": "Warren Buffett",        "fund": "Berkshire Hathaway" },
+    { "cik": "1336528", "person": "Bill Ackman",           "fund": "Pershing Square" },
+    { "cik": "1536411", "person": "Stanley Druckenmiller", "fund": "Duquesne Family Office" },
+    { "cik": "1656456", "person": "David Tepper",          "fund": "Appaloosa" },
+    { "cik": "1040273", "person": "Dan Loeb",              "fund": "Third Point" },
+    { "cik": "1061768", "person": "Seth Klarman",          "fund": "Baupost Group" },
+    { "cik": "1350694", "person": "Ray Dalio",             "fund": "Bridgewater Associates" },
+    { "cik": "921669",  "person": "Carl Icahn",            "fund": "Icahn Enterprises" },
+    { "cik": "1709323", "person": "Li Lu",                 "fund": "Himalaya Capital" },
+    { "cik": "1549575", "person": "Mohnish Pabrai",        "fund": "Dalal Street" },
+    { "cik": "1697748", "person": "Cathie Wood",           "fund": "ARK Invest" },
+    { "cik": "1029160", "person": "George Soros",          "fund": "Soros Fund Management" },
+    { "cik": "1103804", "person": "Andreas Halvorsen",     "fund": "Viking Global" },
+    { "cik": "1167483", "person": "Chase Coleman",         "fund": "Tiger Global" },
+    { "cik": "1135730", "person": "Philippe Laffont",      "fund": "Coatue Management" },
+    { "cik": "1037389", "person": "Jim Simons (founder)",  "fund": "Renaissance Technologies" }
+  ]
+}

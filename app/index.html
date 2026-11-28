@@ -1,0 +1,1119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GovStocks</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f6feb'/%3E%3Cpath d='M6 22l6-7 5 4 9-10' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --panel2:#f0f2f5; --text:#14171c; --muted:#5f6876; --line:#e2e5ea;
+  --accent:#1f6feb; --accent-soft:#e3edfd; --up:#0f8a4b; --up-soft:#e3f5eb; --down:#c62f2f; --down-soft:#fbe7e7;
+  --warn:#9a6700; --warn-soft:#fff4d6; --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0d1117; --panel:#151b23; --panel2:#1c232d; --text:#e6edf3; --muted:#8d96a3; --line:#2a323d;
+    --accent:#4c8dff; --accent-soft:#16294a; --up:#3fb978; --up-soft:#10301f; --down:#f06a6a; --down-soft:#3a1717;
+    --warn:#e3b341; --warn-soft:#352a0d; --shadow:none;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+header{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+.bar{max-width:1280px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}
+.brand small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+nav button{border:0;background:none;color:var(--muted);font:inherit;font-weight:600;padding:7px 12px;border-radius:8px;cursor:pointer}
+nav button:hover{background:var(--panel2);color:var(--text)}
+nav button.on{background:var(--accent-soft);color:var(--accent)}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit;font-weight:600;padding:7px 12px;border-radius:8px;cursor:pointer}
+.btn:hover{background:var(--panel2)}
+main{max-width:1280px;margin:0 auto;padding:16px}
+.progress{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-bottom:16px}
+.prog{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:12px;color:var(--muted)}
+.prog b{color:var(--text);font-weight:600}
+.prog .track{height:4px;background:var(--panel2);border-radius:4px;margin-top:6px;overflow:hidden}
+.prog .fill{height:100%;background:var(--accent);width:0;transition:width .3s}
+.prog.done .fill{background:var(--up)} .prog.err .fill{background:var(--down)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
+.kpi .l{font-size:12px;color:var(--muted)} .kpi .v{font-size:24px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi .s{font-size:12px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden;min-width:0}
+.card h2{font-size:15px;margin:0;padding:14px 16px 2px}
+.card .sub{font-size:12px;color:var(--muted);padding:0 16px 10px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600;text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--panel)}
+th.sort{cursor:pointer} th.sort:hover{color:var(--text)}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--panel2)}
+.r{text-align:right} .nw{white-space:nowrap} .mut{color:var(--muted)} .sm{font-size:12px}
+.asset{max-width:340px}
+.tk{font-weight:700;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.up{color:var(--up)} .down{color:var(--down)}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap}
+.buy{background:var(--up-soft);color:var(--up)} .sell{background:var(--down-soft);color:var(--down)}
+.neu{background:var(--panel2);color:var(--muted)} .new{background:var(--accent-soft);color:var(--accent)}
+.rank{color:var(--muted);width:28px}
+.linkish{cursor:pointer;font-weight:600} .linkish:hover{color:var(--accent)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line)}
+.filters input,.filters select{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+.filters input{flex:1;min-width:200px}
+.empty{padding:28px 16px;text-align:center;color:var(--muted)}
+.more{display:block;margin:12px auto}
+.inv{display:grid;grid-template-columns:300px 1fr;gap:16px}
+@media (max-width:860px){.inv{grid-template-columns:1fr}}
+.invlist button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--text);font:inherit;text-align:left;padding:10px 16px;cursor:pointer}
+.invlist button:hover{background:var(--panel2)} .invlist button.on{background:var(--accent-soft)}
+.invlist .who{font-weight:600} .invlist .fund{font-size:12px;color:var(--muted)}
+.note{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:16px}
+.about{max-width:760px} .about h3{margin:20px 0 6px;font-size:15px} .about p,.about li{color:var(--muted)}
+.hide{display:none}
+.phead{display:flex;align-items:center;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+.avatar{width:52px;height:52px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:19px;flex:none}
+.phead h1{font-size:22px;margin:0} .phead .mut{font-size:13px}
+.wcell{min-width:110px} .wbar{height:6px;border-radius:3px;background:var(--accent);margin-top:4px}
+.callout{font-size:12px;color:var(--muted);padding:10px 16px;border-top:1px solid var(--line)}
+.livebadge{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.livebadge .dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.livebadge.on .dot{background:var(--up);animation:pulse 1s ease-in-out infinite}
+.livebadge.on b{color:var(--up)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+tr.fresh td{background:var(--accent-soft)}
+tr.fresh td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+.src{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1f6feb"/><path d="M6 22l6-7 5 4 9-10" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div>GovStocks<small>govstocks.com · Congress, famous investors and company insiders</small></div>
+    </div>
+    <nav id="tabs">
+      <button data-tab="live" class="on">Live</button>
+      <button data-tab="leaders">YTD Leaders</button>
+      <button data-tab="congress">Congress</button>
+      <button data-tab="investors">Investors</button>
+      <button data-tab="insiders">Insiders</button>
+      <button data-tab="about">About</button>
+    </nav>
+    <span class="livebadge" id="livebadge"><span class="dot"></span><span id="livetext">Loading…</span></span>
+    <button class="btn" id="refresh" title="Re-download the latest filing lists">Refresh</button>
+  </div>
+</header>
+
+<main>
+  <div class="progress" id="progress"></div>
+
+  <!-- LIVE -->
+  <section id="tab-live">
+    <div class="card">
+      <h2>Live feed: every movement</h2>
+      <div class="sub" id="live-sub">Every trade and position change from Congress, company insiders and famous funds, newest disclosure first.</div>
+      <div class="filters">
+        <input id="l-q" placeholder="Search person, ticker or company…">
+        <select id="l-src"><option value="">All sources</option><option>Congress</option><option>Insider</option><option>Fund</option></select>
+        <select id="l-kind"><option value="">All moves</option><option value="Buy">Buys</option><option value="Sell">Sells</option><option value="Other">Other moves</option></select>
+        <label class="sm mut nw" style="align-self:center"><input type="checkbox" id="l-new"> Only new since I opened the app</label>
+      </div>
+      <div class="tw"><table id="t-live"></table></div>
+      <button class="btn more hide" id="l-more">Show more</button>
+    </div>
+  </section>
+
+  <!-- LEADERS -->
+  <section id="tab-leaders" class="hide">
+    <div class="kpis" id="kpis"></div>
+    <div class="grid2">
+      <div class="card">
+        <h2>Top Congress traders this year</h2>
+        <div class="sub">How each member's stock trades did since the trade date. Weighted by trade size; sells count as wins when the stock fell afterwards. Members with at least 3 priced trades.</div>
+        <div class="tw"><table id="t-members"></table></div>
+      </div>
+      <div class="card">
+        <h2>Famous investors: portfolio YTD</h2>
+        <div class="sub">Estimated year-to-date return of each investor's latest reported 13F portfolio (top 15 holdings).</div>
+        <div class="tw"><table id="t-invytd"></table></div>
+      </div>
+      <div class="card">
+        <h2>Best single Congress trades this year</h2>
+        <div class="sub">Stock buys with the biggest gain since the trade date.</div>
+        <div class="tw"><table id="t-besttrades"></table></div>
+      </div>
+      <div class="card">
+        <h2>Most bought by Congress this year</h2>
+        <div class="sub">Tickers with the most purchases reported.</div>
+        <div class="tw"><table id="t-hot"></table></div>
+      </div>
+      <div class="card">
+        <h2>New positions from famous investors</h2>
+        <div class="sub">Largest new stakes in the latest 13F filings, compared with the quarter before.</div>
+        <div class="tw"><table id="t-newpos"></table></div>
+      </div>
+      <div class="card">
+        <h2>Biggest insider buys (latest filings)</h2>
+        <div class="sub">Open-market purchases by executives and directors, from the most recent SEC Form 4 filings.</div>
+        <div class="tw"><table id="t-insbuys"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONGRESS -->
+  <section id="tab-congress" class="hide">
+    <div class="card">
+      <h2>Congress stock trades</h2>
+      <div class="sub" id="congress-sub">Periodic Transaction Reports filed with the House Clerk and the Senate this year.</div>
+      <div class="filters">
+        <input id="f-q" placeholder="Search member, ticker or company…">
+        <select id="f-chamber"><option value="">House and Senate</option><option>House</option><option>Senate</option></select>
+        <select id="f-member"><option value="">All members</option></select>
+        <select id="f-kind"><option value="">Buys and sells</option><option>Buy</option><option>Sell</option><option>Exchange</option></select>
+        <select id="f-asset"><option value="ST">Stocks only</option><option value="">All assets</option></select>
+      </div>
+      <div class="tw"><table id="t-congress"></table></div>
+      <button class="btn more hide" id="c-more">Show more</button>
+    </div>
+  </section>
+
+  <!-- INVESTORS -->
+  <section id="tab-investors" class="hide">
+    <div class="inv">
+      <div class="card invlist" id="invlist"></div>
+      <div class="card">
+        <h2 id="inv-title">Select an investor</h2>
+        <div class="sub" id="inv-sub"></div>
+        <div class="filters"><select id="f-chg"><option value="">All holdings</option><option value="NEW">New positions</option><option value="ADD">Added to</option><option value="TRIM">Trimmed</option><option value="EXIT">Sold out</option></select></div>
+        <div class="tw"><table id="t-holdings"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INSIDERS -->
+  <section id="tab-insiders" class="hide">
+    <div class="card">
+      <h2>Latest insider trades (SEC Form 4)</h2>
+      <div class="sub">Every stock movement by company officers, directors and 10% owners in the most recent filings: open-market buys and sells, awards, option exercises, tax withholding and gifts. New filings are added automatically.</div>
+      <div class="filters">
+        <input id="i-q" placeholder="Search insider, company or ticker…">
+        <select id="i-kind"><option value="">All moves</option><option>Buy</option><option>Sell</option><option value="Other">Other (awards, exercises, gifts…)</option></select>
+      </div>
+      <div class="tw"><table id="t-insiders"></table></div>
+    </div>
+  </section>
+
+  <!-- PROFILE (opened by clicking a name) -->
+  <section id="tab-profile" class="hide">
+    <button class="btn" id="p-back" style="margin-bottom:12px">← Back</button>
+    <div id="profile"></div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="tab-about" class="hide">
+    <div class="card"><div class="about" style="padding:4px 20px 20px">
+      <h3>Where the data comes from</h3>
+      <ul>
+        <li><b>Congress:</b> Periodic Transaction Reports (STOCK Act) from the House Clerk at disclosures-clerk.house.gov and from the Senate at efdsearch.senate.gov. The app reads each House PDF and Senate report and pulls out the trades. Paper filings that were scanned as images can't be read. The Senate site requires accepting its terms of use (no commercial use, credit rating or fundraising). The local server accepts them for you, so this app is for personal research only.</li>
+        <li><b>Famous investors:</b> 13F-HR filings from SEC EDGAR. These are quarterly snapshots filed up to 45 days after the quarter ends, so they show positions, not exact trade dates. Edit <code>config.json</code> to add or remove investors.</li>
+        <li><b>Insiders:</b> the latest Form 4 filings on SEC EDGAR.</li>
+        <li><b>Prices:</b> daily closes from Yahoo Finance's public chart data.</li>
+      </ul>
+      <h3>How returns are estimated</h3>
+      <p>Congress members report a dollar <i>range</i> (for example $1,001 to $15,000) and a trade date, not a price. Returns use the closing price on the trade date and the latest price. Trade size uses the middle of the range. Investor returns apply each stock's year-to-date move to the latest reported portfolio weights. Treat all figures as rough estimates.</p>
+      <h3>Not covered yet</h3>
+      <p>Options and bonds in the leaderboards.</p>
+      <h3>Disclaimer</h3>
+      <p>This is a research tool built on public disclosures. It is not investment advice. Disclosures can be filed up to 45 days after a trade.</p>
+    </div></div>
+  </section>
+</main>
+
+<script>
+'use strict';
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+const YEAR = new Date().getFullYear();
+const YEAR_START = `${YEAR}-01-01`;
+let FORCE = false;
+try { FORCE = sessionStorage.getItem('gt-force') === '1'; sessionStorage.removeItem('gt-force'); } catch {}
+const LIST_TTL = FORCE ? 0 : 21600;   // filing lists: 6 hours
+const FOREVER = -1;                   // individual filings never change
+
+const S = {
+  trades: [], filings: 0, paper: 0, failed: 0,
+  investors: [], insiders: [], prices: {}, spy: null,
+  tickers: null, selInvestor: null, congressLimit: 200,
+  csort: { key: 'iso', dir: -1 },
+};
+
+// ---------- helpers ----------
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const api = (url, ttl) => '/api/fetch?ttl=' + ttl + '&url=' + encodeURIComponent(url);
+async function getRes(url, ttl) { const r = await fetch(api(url, ttl)); if (!r.ok) throw new Error(r.status + ' ' + url); return r; }
+const getJSON = (u, t) => getRes(u, t).then(r => r.json());
+const getText = (u, t) => getRes(u, t).then(r => r.text());
+const getBuf  = (u, t) => getRes(u, t).then(r => r.arrayBuffer());
+const store = {
+  get(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+async function pool(items, n, fn) {
+  let i = 0;
+  await Promise.all(Array.from({ length: n }, async () => {
+    while (i < items.length) { const k = i++; try { await fn(items[k], k); } catch (e) { console.warn(e); } }
+  }));
+}
+const money = v => {
+  if (v == null || isNaN(v)) return '–';
+  const a = Math.abs(v);
+  if (a >= 1e9) return '$' + (v / 1e9).toFixed(a >= 1e10 ? 0 : 1) + 'B';
+  if (a >= 1e6) return '$' + (v / 1e6).toFixed(a >= 1e7 ? 0 : 1) + 'M';
+  if (a >= 1e3) return '$' + (v / 1e3).toFixed(0) + 'K';
+  return '$' + v.toFixed(0);
+};
+const num = v => v == null ? '–' : Math.round(v).toLocaleString();
+const pct = (v, plain) => {
+  if (v == null || isNaN(v)) return '<span class="mut">–</span>';
+  const s = (v > 0 ? '+' : '') + (v * 100).toFixed(1) + '%';
+  return plain ? s : `<span class="${v > 0 ? 'up' : v < 0 ? 'down' : ''}">${s}</span>`;
+};
+const toIso = mdy => { const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(mdy || ''); return m ? `${m[3]}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}` : ''; };
+const fmtDate = iso => iso ? new Date(iso + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '–';
+const titleCase = s => s.toLowerCase().replace(/\b([a-z])/g, c => c.toUpperCase());
+const kindPill = (k, label) => `<span class="pill ${k === 'Buy' ? 'buy' : k === 'Sell' ? 'sell' : 'neu'}">${esc(label || k)}</span>`;
+
+let renderQueued = false;
+function render() { if (renderQueued) return; renderQueued = true; setTimeout(() => { renderQueued = false; renderAll(); }, 250); }
+
+// ---------- progress ----------
+const PROG = {};
+function prog(id, label, done, total, state) {
+  PROG[id] = { label, done, total, state };
+  $('#progress').innerHTML = Object.entries(PROG).map(([k, p]) => {
+    const w = p.state === 'done' ? 100 : p.total ? Math.round(100 * p.done / p.total) : 8;
+    return `<div class="prog ${p.state || ''}"><b>${esc(k)}</b> · ${esc(p.label)}<div class="track"><div class="fill" style="width:${w}%"></div></div></div>`;
+  }).join('');
+}
+
+// ---------- prices ----------
+const yTicker = t => t.replace(/\./g, '-');
+// Old or oddly written tickers that Yahoo now lists under another symbol
+const TICKER_ALIAS = { SQ: 'XYZ', BK: 'BNY', UHALB: 'UHAL-B', BRKB: 'BRK-B', BRKA: 'BRK-A', BFB: 'BF-B' };
+// Symbols to try, in order: the alias, then for when-issued tickers ("HONAV") the regular one ("HONA")
+const yCandidates = t => [...new Set([TICKER_ALIAS[t] || yTicker(t), ...(/^[A-Z]{3,}V$/.test(t) ? [t.slice(0, -1)] : [])])];
+async function yahooChart(t) {
+  for (const y of yCandidates(t)) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const j = await getJSON(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(y)}?range=1y&interval=1d`, 21600);
+        const res = j.chart && j.chart.result && j.chart.result[0];
+        if (res && res.timestamp) return res;
+        break;   // listed but no data (delisted): try the next symbol
+      } catch (e) {
+        if (/^5\d\d /.test(e.message) && attempt === 0) { await new Promise(r => setTimeout(r, 1500)); continue; }   // timeout: retry once
+        break;
+      }
+    }
+  }
+  return null;
+}
+const PX = { need: 0, done: 0 };
+async function loadPrices(list) {
+  const need = [...new Set(list)].filter(t => t && !(t in S.prices));
+  if (!need.length) return;
+  need.forEach(t => { S.prices[t] = null; });
+  PX.need += need.length;
+  const tick = () => prog('Prices', `tickers ${PX.done} / ${PX.need}`, PX.done, PX.need, PX.done === PX.need ? 'done' : '');
+  tick();
+  await pool(need, 3, async t => {
+    try {
+      const res = await yahooChart(t);
+      if (res) {
+        const cl = res.indicators.quote[0].close || [], d = [], c = [];
+        res.timestamp.forEach((x, i) => { if (cl[i] != null) { d.push(new Date(x * 1000).toISOString().slice(0, 10)); c.push(cl[i]); } });
+        if (c.length) S.prices[t] = { d, c, last: res.meta.regularMarketPrice || c[c.length - 1] };
+      }
+    } finally {
+      PX.done++; tick();
+      if (PX.done % 20 === 0) render();
+    }
+  });
+  render();
+}
+function idxOn(p, iso) { let lo = 0, hi = p.d.length; while (lo < hi) { const m = (lo + hi) >> 1; if (p.d[m] < iso) lo = m + 1; else hi = m; } return lo; }
+function closeOn(t, iso) { const p = S.prices[t]; if (!p) return null; const i = idxOn(p, iso); return i < p.c.length ? p.c[i] : null; }
+function sinceReturn(t, iso) { const p = S.prices[t], c0 = closeOn(t, iso); return p && c0 ? p.last / c0 - 1 : null; }
+function ytd(t) { const p = S.prices[t]; if (!p) return null; const i = idxOn(p, YEAR_START); const c0 = i > 0 ? p.c[i - 1] : null; return c0 ? p.last / c0 - 1 : null; }
+
+// ---------- House PTR parsing ----------
+const HEAD_WORDS = new Set(['ID', 'Owner', 'Asset', 'Transaction', 'Type', 'Date', 'Notification', 'Amount', 'Cap.', 'Gains >', '$200?']);
+const SUBLABEL = /^([A-Z] ){0,3}[A-Z]:/;   // "F S: New", "S O: ...", "D: ..." (small-caps labels lose their lowercase letters)
+async function parsePTR(buf) {
+  const doc = await pdfjsLib.getDocument({ data: buf, isEvalSupported: false }).promise;
+  const clean = s => s.replace(/\u0000/g, '').replace(/\s+/g, ' ').trim();
+  let cols = null, textCount = 0;
+  const rows = [];
+  for (let p = 1; p <= doc.numPages; p++) {
+    const page = await doc.getPage(p);
+    const items = (await page.getTextContent()).items
+      .map(i => ({ s: clean(i.str), x: i.transform[4], y: i.transform[5] })).filter(i => i.s);
+    textCount += items.length;
+    const hdr = items.find(i => i.s === 'Asset');
+    if (hdr) {
+      const H = items.filter(i => Math.abs(i.y - hdr.y) < 1.5);
+      const fx = t => { const h = H.find(i => i.s.startsWith(t)); return h ? h.x : null; };
+      const c = { owner: fx('Owner'), asset: fx('Asset'), type: fx('Transaction'), date: fx('Date'), notif: fx('Notification'), amount: fx('Amount'), cap: fx('Cap') };
+      if (c.asset != null && c.date != null && c.amount != null) cols = c;
+    }
+    if (!cols) continue;
+    const order = Object.entries(cols).filter(([, x]) => x != null).sort((a, b) => a[1] - b[1]);
+    const colOf = x => { let k = null; for (const [n, cx] of order) if (x + 4 >= cx) k = n; return k; };
+    const foot = items.find(i => /^\* ?For the complete list/i.test(i.s));
+    const bottom = foot ? foot.y : -Infinity;
+    const body = items.filter(i => i.y > bottom + 0.5 && !(hdr && i.y > hdr.y - 30 && HEAD_WORDS.has(i.s)) && !(hdr && i.y > hdr.y + 1));
+    const starts = body.filter(i => colOf(i.x) === 'date' && /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(i.s)).sort((a, b) => b.y - a.y);
+    starts.forEach((st, k) => {
+      const yTop = st.y + 3, yBot = k + 1 < starts.length ? starts[k + 1].y + 3 : bottom;
+      const cell = {};
+      body.filter(i => i.y <= yTop && i.y > yBot).sort((a, b) => b.y - a.y || a.x - b.x).forEach(i => {
+        const c = colOf(i.x); if (c) (cell[c] = cell[c] || []).push(i.s);
+      });
+      const assetLines = [];
+      for (const l of cell.asset || []) { if (SUBLABEL.test(l)) break; assetLines.push(l); }
+      const asset = assetLines.join(' ').replace(/\s+/g, ' ').trim();
+      const typeRaw = (cell.type || []).join(' ');
+      const amountText = (cell.amount || []).join(' ').replace(/\s+/g, ' ').trim();
+      const nums = [...amountText.matchAll(/\$([\d,]+)/g)].map(m => +m[1].replace(/,/g, ''));
+      const tick = [...asset.matchAll(/\(([A-Z][A-Z0-9.\-]{0,7})\)/g)].pop();
+      const at = /\[([A-Z]{2})\]/.exec(asset);
+      rows.push({
+        owner: (cell.owner || []).join(' '), asset, ticker: tick ? tick[1] : '', assetType: at ? at[1] : '',
+        kind: /^P/.test(typeRaw) ? 'Buy' : /^S/.test(typeRaw) ? 'Sell' : /^E/.test(typeRaw) ? 'Exchange' : typeRaw || '?',
+        partial: /partial/i.test(typeRaw), date: st.s, amountText, low: nums[0] || 0, high: /over/i.test(amountText) ? null : (nums[1] || nums[0] || 0),
+      });
+    });
+  }
+  await doc.destroy();
+  return { paper: textCount < 8, rows };
+}
+
+// filings already processed, so live polling only adds new ones
+const SEEN = { house: new Set(), senate: new Set(), f4: new Set() };
+
+async function houseIndex(year, ttl) {
+  const buf = await getBuf(`https://disclosures-clerk.house.gov/public_disc/financial-pdfs/${year}FD.zip`, ttl);
+  const zip = await JSZip.loadAsync(buf);
+  const xf = Object.values(zip.files).find(f => /\.xml$/i.test(f.name));
+  const xml = new DOMParser().parseFromString(await xf.async('string'), 'text/xml');
+  return [...xml.getElementsByTagName('Member')].map(m => {
+    const g = t => ((m.getElementsByTagName(t)[0] || {}).textContent || '').trim();
+    return { first: g('First'), last: g('Last'), suffix: g('Suffix'), type: g('FilingType'), state: g('StateDst'), year: g('Year') || String(year), filed: toIso(g('FilingDate')), docId: g('DocID') };
+  });
+}
+async function houseFilingList(ttl) {
+  return (await houseIndex(YEAR, ttl)).filter(f => f.type === 'P' && f.docId).sort((a, b) => b.filed.localeCompare(a.filed));
+}
+// Annual reports (type O) list everything a member owns. Reports covering last year are in last year's index.
+async function loadHouseAnnual() {
+  S.houseAnnual = {};
+  for (const y of [YEAR - 2, YEAR - 1, YEAR]) {
+    const list = await houseIndex(y, y === YEAR ? LIST_TTL : 86400).catch(() => []);
+    for (const f of list) if (f.type === 'O' && f.docId) S.houseAnnual[houseName(f)] = { url: `https://disclosures-clerk.house.gov/public_disc/financial-pdfs/${f.year}/${f.docId}.pdf`, filed: f.filed, year: f.year };
+  }
+}
+const houseName = f => `${f.first.replace(/^Hon\.?\s*/i, '')} ${f.last}${f.suffix ? ' ' + f.suffix : ''}`.trim();
+
+// returns the number of trades added
+async function addHouseFiling(f, live) {
+  if (SEEN.house.has(f.docId)) return 0;
+  SEEN.house.add(f.docId);
+  try {
+    const key = 'ptr:v1:' + f.docId;
+    let res = store.get(key);
+    const url = `https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/${f.year}/${f.docId}.pdf`;
+    if (!res) { res = await parsePTR(await getBuf(url, FOREVER)); store.set(key, res); }
+    if (res.paper) S.paper++;
+    const member = houseName(f);
+    for (const r of res.rows) S.trades.push({ ...r, iso: toIso(r.date), member, chamber: 'House', state: f.state, filed: f.filed, docId: f.docId, url, live: live ? Date.now() : 0 });
+    return res.rows.length;
+  } catch (e) { SEEN.house.delete(f.docId); S.failed++; throw e; }
+}
+
+async function pollHouse() {
+  const list = await houseFilingList(60);
+  S.filings = list.length;
+  let n = 0;
+  for (const f of list.filter(f => !SEEN.house.has(f.docId))) n += await addHouseFiling(f, true).catch(() => 0);
+  return n;
+}
+
+async function loadHouse() {
+  prog('Congress', 'downloading House filing index…', 0, 0);
+  const filings = await houseFilingList(LIST_TTL);
+  S.filings = filings.length;
+  loadHouseAnnual().catch(e => console.warn('annual reports', e));
+  let done = 0;
+  prog('Congress', `reading filings 0 / ${filings.length}`, 0, filings.length);
+  await pool(filings, 4, async f => {
+    try { await addHouseFiling(f, false); }
+    finally {
+      done++;
+      prog('Congress', `reading filings ${done} / ${filings.length}`, done, filings.length);
+      if (done % 15 === 0) render();
+    }
+  });
+  prog('Congress', `House: ${S.trades.filter(t => t.chamber === 'House').length.toLocaleString()} trades from ${filings.length} filings`, 1, 1, 'done');
+  render();
+}
+
+// ---------- Senate PTRs (via the local server, which handles the Senate site's terms-of-use session) ----------
+const SEN_KIND = t => /^purchase/i.test(t) ? 'Buy' : /^sale/i.test(t) ? 'Sell' : /^exchange/i.test(t) ? 'Exchange' : t || '?';
+const SEN_ASSET = t => /^stock$/i.test(t) ? 'ST' : /option/i.test(t) ? 'OP' : /bond|treasury|municipal/i.test(t) ? 'GS' : 'OT';
+const SEN_OWNER = { Spouse: 'SP', Joint: 'JT', Child: 'DC', Dependent: 'DC' };
+function parseSenatePtr(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const rows = [];
+  for (const tr of doc.querySelectorAll('table tbody tr')) {
+    const td = [...tr.querySelectorAll('td')].map(c => c.textContent.replace(/\s+/g, ' ').trim());
+    if (td.length < 8) continue;
+    const [, date, owner, ticker, asset, assetType, type, amountText] = td;
+    const nums = [...amountText.matchAll(/\$([\d,]+)/g)].map(m => +m[1].replace(/,/g, ''));
+    const tk = /^[A-Z][A-Z0-9.\-]{0,7}$/.test(ticker) ? ticker : '';
+    rows.push({ date, owner: SEN_OWNER[owner] || '', asset: asset + (tk ? ` (${tk})` : ''), ticker: tk, assetType: SEN_ASSET(assetType),
+      kind: SEN_KIND(type), partial: /partial/i.test(type), amountText, low: nums[0] || 0, high: /over/i.test(amountText) ? null : (nums[1] || nums[0] || 0) });
+  }
+  return rows;
+}
+async function senateList(ttl) {
+  const r = await fetch(`/api/senate/list?year=${YEAR}&ttl=${ttl}`);
+  if (!r.ok) throw new Error(await r.text());
+  const list = (await r.json()).map(d => {
+    const m = /\/search\/view\/(ptr|paper)\/([0-9a-f-]+)\//.exec(d[3] || '');
+    const who = /^([^,]+),\s*([^(]+?)\s*\(/.exec(d[2] || '');
+    return { member: who ? `${who[2]} ${who[1]}` : `${d[0]} ${d[1]}`, role: (/\(([^)]+)\)/.exec(d[2] || '') || [])[1] || '', kind: m ? m[1] : '', id: m ? m[2] : '', filed: toIso(d[4]) };
+  });
+  S.senFilings = list.length;
+  S.senPaper = list.filter(f => f.kind === 'paper').length;
+  return list.filter(f => f.kind === 'ptr');
+}
+
+async function addSenateFiling(f, live) {
+  if (SEEN.senate.has(f.id)) return 0;
+  SEEN.senate.add(f.id);
+  try {
+    const key = 'sen:v1:' + f.id;
+    let rows = store.get(key);
+    if (!rows) {
+      const res = await fetch('/api/senate/ptr?id=' + f.id);
+      if (!res.ok) throw new Error('senate report ' + f.id);
+      rows = parseSenatePtr(await res.text());
+      store.set(key, rows);
+    }
+    const label = /senator/i.test(f.role) ? 'Senator' : f.role || 'Senate';
+    for (const t of rows) S.trades.push({ ...t, iso: toIso(t.date), member: f.member, chamber: 'Senate', state: label, filed: f.filed, docId: f.id, url: '/api/senate/ptr?id=' + f.id, live: live ? Date.now() : 0 });
+    return rows.length;
+  } catch (e) { SEEN.senate.delete(f.id); S.failed++; throw e; }
+}
+
+async function pollSenate() {
+  let n = 0;
+  for (const f of (await senateList(60)).filter(f => !SEEN.senate.has(f.id))) n += await addSenateFiling(f, true).catch(() => 0);
+  return n;
+}
+
+async function loadSenate() {
+  prog('Senate', 'opening Senate disclosure search…', 0, 0);
+  const ptrs = await senateList(LIST_TTL);
+  let done = 0;
+  prog('Senate', `reading reports 0 / ${ptrs.length}`, 0, ptrs.length);
+  await pool(ptrs, 3, async f => {
+    try { await addSenateFiling(f, false); }
+    finally {
+      done++;
+      prog('Senate', `reading reports ${done} / ${ptrs.length}`, done, ptrs.length);
+      if (done % 15 === 0) render();
+    }
+  });
+  prog('Senate', `Senate: ${S.trades.filter(t => t.chamber === 'Senate').length.toLocaleString()} trades from ${S.senFilings} reports`, 1, 1, 'done');
+  render();
+}
+
+// ---------- 13F investors ----------
+const STOP = new Set(['INC', 'CORP', 'CORPORATION', 'CO', 'COMPANY', 'LTD', 'LIMITED', 'PLC', 'LLC', 'LP', 'HLDGS', 'HOLDINGS', 'HOLDING', 'GROUP', 'THE', 'NEW', 'COM', 'SA', 'NV', 'AG', 'SE', 'DEL', 'CL', 'CLASS', 'ORD', 'SHS', 'ADR', 'SPONSORED', 'INCORPORATED', 'N', 'V']);
+const ALIAS = { 'BANK AMER': 'BAC', 'OCCIDENTAL PETE': 'OXY', 'ALPHABET': 'GOOGL', 'BERKSHIRE HATHAWAY': 'BRK-B', 'UNITEDHEALTH': 'UNH', 'TAIWAN SEMICONDUCTOR': 'TSM', 'CRH': 'CRH', 'RESTAURANT BRANDS': 'QSR', 'STATE STR SPDR S AND P 500': 'SPY', 'ALPHA METALLURGICAL': 'AMR', 'JPMORGAN CHASE': 'JPM', 'GOLDMAN SACHS': 'GS', 'SPDR S&P 500 ETF TR': 'SPY', 'SPDR S AND P 500 ETF TR': 'SPY', 'ISHARES TR': null, 'INVESCO QQQ TR': 'QQQ' };
+const STOP_LIST = [...STOP];
+const norm = s => {
+  const w = s.toUpperCase().replace(/\/[A-Z]{2,4}\/?/g, ' ').replace(/&/g, ' AND ').replace(/[^A-Z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
+  // 13F names are cut at ~28 chars: drop a trailing fragment of "INC", "CORP", ...
+  if (w.length > 1 && w[w.length - 1].length <= 3 && STOP_LIST.some(x => x.length > 1 && x.startsWith(w[w.length - 1]))) w.pop();
+  return w.filter(x => !STOP.has(x)).join(' ');
+};
+// does a (possibly truncated) normalized name match a full title? last word may be cut short
+function wordsMatch(n, t) {
+  const a = n.split(' '), b = t.split(' ');
+  if (a.length > b.length || a.join('').length < 5) return false;
+  return a.every((w, i) => b[i] === w || (i === a.length - 1 && w.length >= 3 && b[i].startsWith(w)));
+}
+async function loadTickers() {
+  if (S.tickers) return;
+  const j = await getJSON('https://www.sec.gov/files/company_tickers.json', 604800);
+  const exact = new Map(), list = [];
+  for (const v of Object.values(j)) { const n = norm(v.title); if (!n) continue; if (!exact.has(n)) exact.set(n, v.ticker); list.push([n, v.ticker]); }
+  S.tickers = { exact, list };
+}
+function tickerFor(issuer) {
+  const n = norm(issuer);
+  if (n in ALIAS) return ALIAS[n];
+  for (const k in ALIAS) if (n.startsWith(k + ' ') && ALIAS[k]) return ALIAS[k];
+  if (!S.tickers || !n) return null;
+  if (S.tickers.exact.has(n)) return S.tickers.exact.get(n);
+  for (const [t, tk] of S.tickers.list) if (wordsMatch(n, t)) return tk;
+  for (const [t, tk] of S.tickers.list) if (t.length >= 5 && n.startsWith(t + ' ')) return tk;
+  return null;
+}
+async function load13FTable(cik, acc) {
+  const dir = `https://www.sec.gov/Archives/edgar/data/${cik}/${acc.replace(/-/g, '')}/`;
+  const idx = await getJSON(dir + 'index.json', FOREVER);
+  const xmlName = idx.directory.item.map(i => i.name).find(n => /\.xml$/i.test(n) && n !== 'primary_doc.xml');
+  if (!xmlName) throw new Error('no info table in ' + acc);
+  const doc = new DOMParser().parseFromString(await getText(dir + xmlName, FOREVER), 'text/xml');
+  const pos = new Map();
+  for (const it of doc.getElementsByTagNameNS('*', 'infoTable')) {
+    const g = t => ((it.getElementsByTagNameNS('*', t)[0] || {}).textContent || '').trim();
+    const put = g('putCall');
+    const key = g('cusip') + (put ? ':' + put : '');
+    const p = pos.get(key) || { cusip: g('cusip'), issuer: g('nameOfIssuer'), cls: g('titleOfClass'), put, value: 0, shares: 0 };
+    p.value += +g('value') || 0; p.shares += +g('sshPrnamt') || 0;
+    pos.set(key, p);
+  }
+  // values should be in dollars since 2023, but some filers still report thousands
+  const vals = [...pos.values()], sum = vals.reduce((s, p) => s + p.value, 0);
+  if (vals.length && sum / vals.length < 1e6) vals.forEach(p => { p.value *= 1000; });
+  return { pos, dir };
+}
+async function loadInvestors() {
+  const cfg = await (await fetch('/api/config')).json();
+  const list = cfg.investors || [];
+  await loadTickers().catch(e => console.warn('ticker list', e));
+  let done = 0;
+  prog('Investors', `13F filings 0 / ${list.length}`, 0, list.length);
+  await pool(list, 2, async inv => {
+    try {
+      let cik = String(inv.cik).replace(/^0+/, '');
+      let sub = await getJSON(`https://data.sec.gov/submissions/CIK${cik.padStart(10, '0')}.json`, LIST_TTL);
+      // A 13F-NT means another manager (often a parent company) now reports these holdings: follow it.
+      const lastIdx = sub.filings.recent.form.findIndex(f => f === '13F-HR' || f === '13F-NT');
+      if (lastIdx >= 0 && sub.filings.recent.form[lastIdx] === '13F-NT') {
+        const acc = sub.filings.recent.accessionNumber[lastIdx].replace(/-/g, '');
+        const nt = new DOMParser().parseFromString(await getText(`https://www.sec.gov/Archives/edgar/data/${cik}/${acc}/primary_doc.xml`, FOREVER), 'text/xml');
+        const om = nt.getElementsByTagNameNS('*', 'otherManager')[0];
+        const other = om && ((om.getElementsByTagNameNS('*', 'cik')[0] || {}).textContent || '').trim().replace(/^0+/, '');
+        if (other) { cik = other; sub = await getJSON(`https://data.sec.gov/submissions/CIK${cik.padStart(10, '0')}.json`, LIST_TTL); }
+      }
+      const r = sub.filings.recent, picks = [];
+      for (let i = 0; i < r.form.length && picks.length < 2; i++) if (r.form[i] === '13F-HR') picks.push(i);
+      if (!picks.length) return;
+      const cur = await load13FTable(cik, r.accessionNumber[picks[0]]);
+      const prev = picks[1] != null ? await load13FTable(cik, r.accessionNumber[picks[1]]).catch(() => null) : null;
+      const total = [...cur.pos.values()].filter(p => !p.put).reduce((s, p) => s + p.value, 0);
+      const holdings = [];
+      for (const [k, p] of cur.pos) {
+        const old = prev && prev.pos.get(k);
+        let chg = 'SAME';
+        if (prev && !old) chg = 'NEW';
+        else if (old && p.shares > old.shares * 1.005) chg = 'ADD';
+        else if (old && p.shares < old.shares * 0.995) chg = 'TRIM';
+        holdings.push({ ...p, ticker: tickerFor(p.issuer), weight: p.put ? null : p.value / total, chg, prevShares: old ? old.shares : 0 });
+      }
+      if (prev) for (const [k, p] of prev.pos) if (!cur.pos.has(k)) holdings.push({ ...p, ticker: tickerFor(p.issuer), weight: 0, value: 0, prevValue: p.value, prevShares: p.shares, shares: 0, chg: 'EXIT' });
+      holdings.sort((a, b) => b.value - a.value || (b.prevValue || 0) - (a.prevValue || 0));
+      S.investors.push({ ...inv, name: sub.name, period: r.reportDate[picks[0]], filed: r.filingDate[picks[0]], prevPeriod: picks[1] != null ? r.reportDate[picks[1]] : null, total, holdings, url: cur.dir });
+    } finally {
+      done++;
+      prog('Investors', `13F filings ${done} / ${list.length}`, done, list.length, done === list.length ? 'done' : '');
+      render();
+    }
+  });
+}
+function investorYtd(inv) {
+  const top = inv.holdings.filter(h => !h.put && h.value > 0).slice(0, 15);
+  let w = 0, s = 0;
+  for (const h of top) { const r = h.ticker ? ytd(h.ticker) : null; if (r != null) { w += h.value; s += h.value * r; } }
+  return { ret: w ? s / w : null, coverage: inv.total ? w / inv.total : 0 };
+}
+
+// ---------- Form 4 insiders ----------
+// every Form 4 transaction code, so the feed shows all movements, not only buys and sells
+const F4_CODES = { P: 'Buy', S: 'Sell', A: 'Award', M: 'Option exercise', X: 'Option exercise', C: 'Conversion', F: 'Tax withholding',
+  G: 'Gift', D: 'Returned to company', J: 'Other', W: 'Inheritance', I: 'Discretionary', L: 'Small acquisition', K: 'Swap', E: 'Option expired', H: 'Option expired', O: 'Option exercise', U: 'Tender' };
+
+async function form4Dirs(starts, ttl) {
+  const dirs = new Map();
+  for (const start of starts) {
+    const x = new DOMParser().parseFromString(await getText(`https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=4&count=100&start=${start}&output=atom`, ttl), 'text/xml');
+    for (const e of x.getElementsByTagName('entry')) {
+      const term = (e.getElementsByTagName('category')[0] || { getAttribute: () => '' }).getAttribute('term');
+      if (term !== '4') continue;
+      const href = e.getElementsByTagName('link')[0].getAttribute('href');
+      const dir = href.slice(0, href.lastIndexOf('/') + 1);
+      // the feed lists one filing once per person/company involved, each under its own folder: key by accession number
+      const acc = accOf(dir);
+      if (!dirs.has(acc)) dirs.set(acc, [dir, (e.getElementsByTagName('updated')[0] || {}).textContent || '']);
+    }
+  }
+  return [...dirs.values()];
+}
+const accOf = dir => (/\/(\d{18})\/?$/.exec(dir) || [, dir])[1];
+
+// returns the number of movements added
+async function addForm4(dir, updated, live) {
+  if (SEEN.f4.has(accOf(dir))) return 0;
+  SEEN.f4.add(accOf(dir));
+  const idx = await getJSON(dir + 'index.json', FOREVER);
+  const xmlName = idx.directory.item.map(i => i.name).find(n => /\.xml$/i.test(n));
+  if (!xmlName) return 0;
+  const doc = new DOMParser().parseFromString(await getText(dir + xmlName, FOREVER), 'text/xml');
+  const v = (el, path) => { let e = el; for (const t of path.split('>')) e = e && e.getElementsByTagName(t)[0]; return e ? e.textContent.trim() : ''; };
+  const owner = v(doc, 'reportingOwner>rptOwnerName');
+  const ownerCik = v(doc, 'reportingOwner>reportingOwnerId>rptOwnerCik').replace(/^0+/, '');
+  const role = [v(doc, 'reportingOwnerRelationship>officerTitle'), v(doc, 'isDirector') === '1' || v(doc, 'isDirector') === 'true' ? 'Director' : '', v(doc, 'isTenPercentOwner') === '1' || v(doc, 'isTenPercentOwner') === 'true' ? '10% owner' : ''].filter(Boolean).join(', ');
+  const base = { issuer: v(doc, 'issuer>issuerName'), ticker: v(doc, 'issuer>issuerTradingSymbol').toUpperCase(), owner: titleCase(owner), ownerCik, role, filed: updated.slice(0, 10), ts: updated, url: dir, live: live ? Date.now() : 0 };
+  const agg = {};
+  for (const t of doc.getElementsByTagName('nonDerivativeTransaction')) {
+    const code = v(t, 'transactionCoding>transactionCode') || '?';
+    const sh = +v(t, 'transactionShares>value') || 0, px = +v(t, 'transactionPricePerShare>value') || 0;
+    const a = agg[code] || (agg[code] = { shares: 0, value: 0, date: v(t, 'transactionDate>value'), dir: v(t, 'transactionAcquiredDisposedCode>value') });
+    a.shares += sh; a.value += sh * px;
+  }
+  let n = 0;
+  for (const [code, a] of Object.entries(agg)) {
+    S.insiders.push({ ...base, code, kind: F4_CODES[code] || `Code ${code}`, acquired: a.dir === 'A', shares: a.shares, value: a.value, price: a.shares && a.value ? a.value / a.shares : null, iso: a.date.slice(0, 10) });
+    n++;
+  }
+  return n;
+}
+
+async function pollInsiders() {
+  const fresh = (await form4Dirs([0], 5)).filter(([dir]) => !SEEN.f4.has(accOf(dir)));
+  let n = 0;
+  await pool(fresh, 3, async ([dir, updated]) => { n += await addForm4(dir, updated, true); });
+  if (fresh.length) await loadPrices(S.insiders.filter(i => i.live).map(i => i.ticker));
+  return n;
+}
+
+async function loadInsiders() {
+  prog('Insiders', 'reading latest Form 4 list…', 0, 0);
+  const list = await form4Dirs([0, 100, 200], FORCE ? 0 : 900);
+  let done = 0;
+  prog('Insiders', `Form 4 filings 0 / ${list.length}`, 0, list.length);
+  await pool(list, 3, async ([dir, updated]) => {
+    try { await addForm4(dir, updated, false); }
+    finally {
+      done++;
+      prog('Insiders', `Form 4 filings ${done} / ${list.length}`, done, list.length, done === list.length ? 'done' : '');
+      if (done % 15 === 0) render();
+    }
+  });
+  render();
+}
+
+// ---------- analytics ----------
+const mid = t => t.high ? (t.low + t.high) / 2 : t.low;
+const TODAY = new Date().toISOString().slice(0, 10);
+// stock buys/sells with a plausible date (filers sometimes type a future year by mistake)
+const isStockTrade = t => t.ticker && t.assetType === 'ST' && (t.kind === 'Buy' || t.kind === 'Sell') && t.iso && t.iso <= TODAY;
+function memberStats() {
+  const by = new Map();
+  for (const t of S.trades) {
+    if (!isStockTrade(t) || !t.iso.startsWith(String(YEAR))) continue;
+    const m = by.get(t.member) || { member: t.member, state: t.state, n: 0, buys: 0, sells: 0, vol: 0, w: 0, ws: 0, priced: 0, best: null };
+    m.n++; if (t.kind === 'Buy') m.buys++; else m.sells++;
+    const w = mid(t); m.vol += w;
+    const r = sinceReturn(t.ticker, t.iso);
+    if (r != null) { const sc = t.kind === 'Buy' ? r : -r; m.priced++; m.w += w; m.ws += w * sc; if (!m.best || sc > m.best.sc) m.best = { t, sc }; }
+    by.set(t.member, m);
+  }
+  return [...by.values()].map(m => ({ ...m, score: m.w ? m.ws / m.w : null }));
+}
+
+// ---------- rendering ----------
+function table(el, head, rows, emptyMsg) {
+  el.innerHTML = `<thead><tr>${head.map(h => `<th class="${h[1] || ''}">${h[0]}</th>`).join('')}</tr></thead>` +
+    `<tbody>${rows.length ? rows.join('') : `<tr><td colspan="${head.length}" class="empty">${emptyMsg || 'Loading…'}</td></tr>`}</tbody>`;
+}
+const memberLink = m => `<span class="linkish" data-member="${esc(m)}" title="See portfolio">${esc(m)}</span>`;
+const insiderLink = i => i.ownerCik ? `<span class="linkish" data-insider="${esc(i.ownerCik)}" data-name="${esc(i.owner || i.who)}" title="See portfolio">${esc(i.owner || i.who)}</span>` : esc(i.owner || i.who);
+const spyYtd = () => ytd('SPY');
+
+function renderLeaders() {
+  const yr = S.trades.filter(t => t.iso.startsWith(String(YEAR)));
+  const members = new Set(yr.map(t => t.member));
+  const insBuys = S.insiders.filter(i => i.kind === 'Buy');
+  const spy = spyYtd();
+  $('#kpis').innerHTML = [
+    ['Congress trades this year', yr.length.toLocaleString(), `${members.size} members · ${S.filings + (S.senFilings || 0)} filings`],
+    ['Buys / sells', `${yr.filter(t => t.kind === 'Buy').length} / ${yr.filter(t => t.kind === 'Sell').length}`, `House ${yr.filter(t => t.chamber === 'House').length.toLocaleString()} · Senate ${yr.filter(t => t.chamber === 'Senate').length.toLocaleString()}`],
+    ['S&P 500 (SPY) YTD', pct(spy), 'benchmark for the leaderboards'],
+    ['Insider buys (latest)', insBuys.length.toLocaleString(), money(insBuys.reduce((s, i) => s + i.value, 0)) + ' bought on the open market'],
+  ].map(k => `<div class="kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="s">${k[2]}</div></div>`).join('');
+
+  const ms = memberStats().filter(m => m.priced >= 3 && m.score != null).sort((a, b) => b.score - a.score).slice(0, 15);
+  table($('#t-members'), [['#', 'rank'], ['Member'], ['Trades', 'r'], ['Est. volume', 'r'], ['Return', 'r'], ['vs SPY', 'r'], ['Best pick']],
+    ms.map((m, i) => `<tr><td class="rank">${i + 1}</td><td>${memberLink(m.member)}<div class="sm mut">${esc(m.state)} · ${m.buys} buys, ${m.sells} sells</div></td><td class="r">${m.n}</td><td class="r">${money(m.vol)}</td><td class="r"><b>${pct(m.score)}</b></td><td class="r">${spy != null ? pct(m.score - spy) : '–'}</td><td class="nw">${m.best ? `<span class="tk">${esc(m.best.t.ticker)}</span> ${pct(m.best.sc)}` : '–'}</td></tr>`),
+    S.trades.length ? 'Waiting for prices…' : 'Loading House filings…');
+
+  const invs = S.investors.map(v => ({ v, ...investorYtd(v) })).sort((a, b) => (b.ret ?? -9) - (a.ret ?? -9));
+  table($('#t-invytd'), [['#', 'rank'], ['Investor'], ['Portfolio', 'r'], ['As of'], ['YTD est.', 'r'], ['vs SPY', 'r']],
+    invs.map((x, i) => `<tr><td class="rank">${i + 1}</td><td><span class="linkish" data-inv="${esc(x.v.cik)}">${esc(x.v.person)}</span><div class="sm mut">${esc(x.v.fund)}</div></td><td class="r">${money(x.v.total)}</td><td class="nw sm">${fmtDate(x.v.period)}</td><td class="r"><b>${pct(x.ret)}</b><div class="sm mut">${Math.round(x.coverage * 100)}% priced</div></td><td class="r">${x.ret != null && spy != null ? pct(x.ret - spy) : '–'}</td></tr>`));
+
+  const best = yr.filter(t => isStockTrade(t) && t.kind === 'Buy').map(t => ({ t, r: sinceReturn(t.ticker, t.iso) })).filter(x => x.r != null).sort((a, b) => b.r - a.r).slice(0, 12);
+  table($('#t-besttrades'), [['Member'], ['Ticker'], ['Bought'], ['Amount', 'r'], ['Since', 'r']],
+    best.map(x => `<tr><td>${memberLink(x.t.member)}</td><td class="tk">${esc(x.t.ticker)}</td><td class="nw sm">${fmtDate(x.t.iso)}</td><td class="r nw sm">${money(x.t.low)}–${x.t.high ? money(x.t.high) : '+'}</td><td class="r"><b>${pct(x.r)}</b></td></tr>`),
+    S.trades.length ? 'Waiting for prices…' : 'Loading House filings…');
+
+  const hot = new Map();
+  for (const t of yr) if (isStockTrade(t) && t.kind === 'Buy') { const h = hot.get(t.ticker) || { tk: t.ticker, n: 0, who: new Set(), vol: 0 }; h.n++; h.who.add(t.member); h.vol += mid(t); hot.set(t.ticker, h); }
+  table($('#t-hot'), [['Ticker'], ['Buys', 'r'], ['Members', 'r'], ['Est. volume', 'r'], ['YTD', 'r']],
+    [...hot.values()].sort((a, b) => b.who.size - a.who.size || b.n - a.n).slice(0, 12).map(h => `<tr><td class="tk"><span class="linkish" data-ticker="${esc(h.tk)}">${esc(h.tk)}</span></td><td class="r">${h.n}</td><td class="r">${h.who.size}</td><td class="r">${money(h.vol)}</td><td class="r">${pct(ytd(h.tk))}</td></tr>`));
+
+  const np = S.investors.flatMap(v => v.holdings.filter(h => h.chg === 'NEW' && !h.put).map(h => ({ v, h }))).sort((a, b) => b.h.value - a.h.value).slice(0, 12);
+  table($('#t-newpos'), [['Investor'], ['Company'], ['Value', 'r'], ['% of fund', 'r'], ['YTD', 'r']],
+    np.map(({ v, h }) => `<tr><td><span class="linkish" data-inv="${esc(v.cik)}">${esc(v.person)}</span></td><td>${h.ticker ? `<span class="tk">${esc(h.ticker)}</span> ` : ''}<span class="sm">${esc(titleCase(h.issuer))}</span></td><td class="r">${money(h.value)}</td><td class="r">${(h.weight * 100).toFixed(1)}%</td><td class="r">${h.ticker ? pct(ytd(h.ticker)) : '–'}</td></tr>`));
+
+  const ib = insBuys.slice().sort((a, b) => b.value - a.value).slice(0, 12);
+  table($('#t-insbuys'), [['Insider'], ['Company'], ['Date'], ['Value', 'r'], ['Since', 'r']],
+    ib.map(i => `<tr><td>${insiderLink(i)}<div class="sm mut">${esc(i.role)}</div></td><td><span class="tk">${esc(i.ticker)}</span><div class="sm mut">${esc(i.issuer)}</div></td><td class="nw sm">${fmtDate(i.iso)}</td><td class="r">${money(i.value)}</td><td class="r">${pct(sinceReturn(i.ticker, i.iso))}</td></tr>`),
+    S.insiders.length ? 'No open-market buys in the latest filings.' : 'Loading Form 4 filings…');
+}
+
+function renderCongress() {
+  const sel = $('#f-member'), cur = sel.value;
+  const names = [...new Set(S.trades.map(t => t.member))].sort((a, b) => a.split(' ').pop().localeCompare(b.split(' ').pop()));
+  if (sel.options.length - 1 !== names.length) sel.innerHTML = '<option value="">All members</option>' + names.map(n => `<option${n === cur ? ' selected' : ''}>${esc(n)}</option>`).join('');
+  const q = $('#f-q').value.trim().toLowerCase(), kind = $('#f-kind').value, at = $('#f-asset').value, mem = sel.value, ch = $('#f-chamber').value;
+  let rows = S.trades.filter(t => (!mem || t.member === mem) && (!ch || t.chamber === ch) && (!kind || t.kind === kind) && (!at || t.assetType === at) &&
+    (!q || (t.member + ' ' + t.ticker + ' ' + t.asset).toLowerCase().includes(q)));
+  const { key, dir } = S.csort;
+  rows.sort((a, b) => {
+    const va = key === 'ret' ? (sinceReturn(a.ticker, a.iso) ?? -9) : key === 'amt' ? mid(a) : a[key] || '';
+    const vb = key === 'ret' ? (sinceReturn(b.ticker, b.iso) ?? -9) : key === 'amt' ? mid(b) : b[key] || '';
+    return (va > vb ? 1 : va < vb ? -1 : 0) * dir;
+  });
+  const paper = (S.paper || 0) + (S.senPaper || 0);
+  $('#congress-sub').textContent = `${rows.length.toLocaleString()} trades shown from ${S.filings} House and ${S.senFilings || 0} Senate filings this year` + (paper ? ` · ${paper} scanned paper filings can't be read` : '') + (S.failed ? ` · ${S.failed} filings failed to load` : '');
+  const shown = rows.slice(0, S.congressLimit);
+  const arrow = k => S.csort.key === k ? (S.csort.dir > 0 ? ' ▲' : ' ▼') : '';
+  table($('#t-congress'), [[`<span data-sort="iso">Traded${arrow('iso')}</span>`, 'sort'], [`<span data-sort="member">Member${arrow('member')}</span>`, 'sort'], ['Asset'], ['Type'], [`<span data-sort="amt">Amount${arrow('amt')}</span>`, 'sort r'], [`<span data-sort="ret">Since trade${arrow('ret')}</span>`, 'sort r'], [`<span data-sort="filed">Filed${arrow('filed')}</span>`, 'sort'], ['']],
+    shown.map(t => `<tr><td class="nw sm">${fmtDate(t.iso)}</td><td class="nw">${memberLink(t.member)}<div class="sm mut">${esc(t.state)}${t.owner ? ' · ' + esc({ SP: 'Spouse', JT: 'Joint', DC: 'Child' }[t.owner] || t.owner) : ''}</div></td><td class="asset">${t.ticker ? `<span class="tk">${esc(t.ticker)}</span> ` : ''}<span class="sm">${esc(t.asset.replace(/\s*\([A-Z0-9.\-]+\)\s*/, ' ').replace(/\s*\[[A-Z]{2}\]\s*/, ''))}</span></td><td>${kindPill(t.kind)}${t.partial ? '<div class="sm mut">partial</div>' : ''}</td><td class="r nw sm">${esc(t.amountText)}</td><td class="r">${t.ticker && t.assetType === 'ST' ? pct(sinceReturn(t.ticker, t.iso)) : '<span class="mut">–</span>'}</td><td class="nw sm mut">${fmtDate(t.filed)}</td><td><a class="sm" href="${esc(t.url)}" target="_blank" rel="noopener">PDF</a></td></tr>`),
+    S.trades.length ? 'No trades match these filters.' : 'Loading House filings…');
+  $('#c-more').classList.toggle('hide', rows.length <= S.congressLimit);
+}
+
+function renderInvestors() {
+  const invs = S.investors.slice().sort((a, b) => b.total - a.total);
+  if (!S.selInvestor && invs.length) S.selInvestor = invs[0].cik;
+  $('#invlist').innerHTML = invs.length ? invs.map(v => { const y = investorYtd(v); return `<button data-inv="${esc(v.cik)}" class="${v.cik === S.selInvestor ? 'on' : ''}"><span><span class="who">${esc(v.person)}</span><br><span class="fund">${esc(v.fund)} · ${money(v.total)}</span></span><span class="sm">${pct(y.ret)}</span></button>`; }).join('') : '<div class="empty">Loading 13F filings…</div>';
+  const v = invs.find(x => x.cik === S.selInvestor);
+  if (!v) return;
+  $('#inv-title').textContent = `${v.person} · ${v.fund}`;
+  $('#inv-sub').innerHTML = `13F for the quarter ending ${fmtDate(v.period)} (filed ${fmtDate(v.filed)})${v.prevPeriod ? `, compared with ${fmtDate(v.prevPeriod)}` : ''}. Total ${money(v.total)}. <a href="${esc(v.url)}" target="_blank" rel="noopener">View filing</a>`;
+  const f = $('#f-chg').value;
+  const label = { NEW: ['New', 'new'], ADD: ['Added', 'buy'], TRIM: ['Trimmed', 'sell'], EXIT: ['Sold out', 'sell'], SAME: ['No change', 'neu'] };
+  const hs = v.holdings.filter(h => !f || h.chg === f).slice(0, 300);
+  table($('#t-holdings'), [['Company'], ['Value', 'r'], ['% of fund', 'r'], ['Shares', 'r'], ['Change'], ['YTD', 'r']],
+    hs.map(h => { const d = h.shares - h.prevShares; return `<tr><td>${h.ticker ? `<span class="tk">${esc(h.ticker)}</span> ` : ''}${esc(titleCase(h.issuer))}${h.put ? ` <span class="pill neu">${esc(h.put)}</span>` : ''}<div class="sm mut">${esc(h.cls)}</div></td><td class="r">${money(h.value || h.prevValue)}</td><td class="r">${h.weight ? (h.weight * 100).toFixed(2) + '%' : '–'}</td><td class="r">${num(h.shares || h.prevShares)}</td><td><span class="pill ${label[h.chg][1]}">${label[h.chg][0]}</span>${(h.chg === 'ADD' || h.chg === 'TRIM') && h.prevShares ? `<div class="sm mut">${d > 0 ? '+' : ''}${(d / h.prevShares * 100).toFixed(0)}% shares</div>` : ''}</td><td class="r">${h.ticker ? pct(ytd(h.ticker)) : '–'}</td></tr>`; }),
+    'No holdings match.');
+}
+
+function renderInsiders() {
+  const q = $('#i-q').value.trim().toLowerCase(), k = $('#i-kind').value;
+  const rows = S.insiders.filter(i => (!k || i.kind === k || (k === 'Other' && i.kind !== 'Buy' && i.kind !== 'Sell')) && (!q || (i.owner + ' ' + i.issuer + ' ' + i.ticker).toLowerCase().includes(q))).sort((a, b) => b.value - a.value);
+  table($('#t-insiders'), [['Insider'], ['Company'], ['Type'], ['Date'], ['Shares', 'r'], ['Avg price', 'r'], ['Value', 'r'], ['Since', 'r'], ['']],
+    rows.map(i => `<tr><td>${insiderLink(i)}<div class="sm mut">${esc(i.role)}</div></td><td><span class="tk">${esc(i.ticker)}</span><div class="sm mut">${esc(i.issuer)}</div></td><td>${kindPill(i.kind)}</td><td class="nw sm">${fmtDate(i.iso)}</td><td class="r">${num(i.shares)}</td><td class="r">${i.price ? '$' + i.price.toFixed(2) : '–'}</td><td class="r"><b>${money(i.value)}</b></td><td class="r">${pct(sinceReturn(i.ticker, i.iso))}</td><td><a class="sm" href="${esc(i.url)}" target="_blank" rel="noopener">Filing</a></td></tr>`),
+    S.insiders.length ? 'No trades match.' : 'Loading Form 4 filings…');
+}
+
+// ---------- live feed ----------
+const FUND_MOVE = { NEW: ['Buy', 'New position'], ADD: ['Buy', 'Added'], TRIM: ['Sell', 'Trimmed'], EXIT: ['Sell', 'Sold out'] };
+function feedItems() {
+  const out = [];
+  for (const t of S.trades) out.push({
+    ts: t.filed, src: 'Congress', who: t.member, sub: t.chamber === 'Senate' ? t.state : `House · ${t.state}`, kind: t.kind, label: t.kind + (t.partial ? ' (partial)' : ''),
+    ticker: t.ticker, what: t.asset.replace(/\s*\([A-Z0-9.\-]+\)\s*/, ' ').replace(/\s*\[[A-Z]{2}\]\s*/, ''), amount: t.amountText, traded: t.iso, url: t.url, live: t.live });
+  for (const i of S.insiders) out.push({
+    ts: i.ts || i.filed, src: 'Insider', who: i.owner, ownerCik: i.ownerCik, sub: i.role, kind: i.kind === 'Buy' || i.kind === 'Sell' ? i.kind : 'Other', label: i.kind,
+    ticker: i.ticker, what: i.issuer, amount: i.value ? money(i.value) + (i.price ? ` @ $${i.price.toFixed(2)}` : '') : `${num(i.shares)} shares`, traded: i.iso, url: i.url, live: i.live });
+  for (const v of S.investors) for (const h of v.holdings) {
+    const m = FUND_MOVE[h.chg]; if (!m || h.put) continue;
+    out.push({ ts: v.filed, src: 'Fund', who: v.person, sub: v.fund, kind: m[0], label: m[1], ticker: h.ticker || '', what: titleCase(h.issuer),
+      amount: money(h.value || h.prevValue), traded: v.period, url: v.url, cik: v.cik, live: 0 });
+  }
+  return out.sort((a, b) => (b.live || 0) - (a.live || 0) || b.ts.localeCompare(a.ts));
+}
+function whenLabel(ts) {
+  if (!ts.includes('T')) return fmtDate(ts);
+  const s = (Date.now() - new Date(ts).getTime()) / 1000;
+  if (s < 60) return 'just now';
+  if (s < 3600) return Math.floor(s / 60) + ' min ago';
+  if (s < 86400) return Math.floor(s / 3600) + ' h ago';
+  return fmtDate(ts.slice(0, 10));
+}
+S.liveLimit = 300;
+function renderLive() {
+  const q = $('#l-q').value.trim().toLowerCase(), src = $('#l-src').value, k = $('#l-kind').value, onlyNew = $('#l-new').checked;
+  const all = feedItems();
+  const rows = all.filter(x => (!src || x.src === src) && (!k || x.kind === k) && (!onlyNew || x.live) &&
+    (!q || (x.who + ' ' + x.ticker + ' ' + x.what).toLowerCase().includes(q)));
+  const fresh = all.filter(x => x.live).length;
+  $('#live-sub').textContent = `${all.length.toLocaleString()} movements from Congress, insiders and funds` + (fresh ? ` · ${fresh} new since you opened the app` : '') + '. Newest disclosure first.';
+  table($('#t-live'), [['Disclosed'], ['Source'], ['Who'], ['Move'], ['Asset'], ['Amount', 'r'], ['Traded'], ['']],
+    rows.slice(0, S.liveLimit).map(x => `<tr class="${x.live ? 'fresh' : ''}"><td class="nw sm">${x.live ? '<span class="pill new">NEW</span> ' : ''}${whenLabel(x.ts)}</td><td><span class="src">${x.src}</span></td><td>${x.src === 'Congress' ? memberLink(x.who) : x.src === 'Fund' ? `<span class="linkish" data-inv="${esc(x.cik)}">${esc(x.who)}</span>` : insiderLink(x)}<div class="sm mut">${esc(x.sub)}</div></td><td>${kindPill(x.kind, x.label)}</td><td class="asset">${x.ticker ? `<span class="tk">${esc(x.ticker)}</span> ` : ''}<span class="sm">${esc(x.what)}</span></td><td class="r nw sm">${esc(x.amount)}</td><td class="nw sm mut">${fmtDate(x.traded)}</td><td><a class="sm" href="${esc(x.url)}" target="_blank" rel="noopener">Source</a></td></tr>`),
+    all.length ? 'No movements match these filters.' : 'Loading…');
+  $('#l-more').classList.toggle('hide', rows.length <= S.liveLimit);
+}
+
+// ---------- live polling ----------
+// The UI ticks every second. Insider filings are checked every 10 seconds (the SEC limits automated
+// requests); the House and Senate lists every 2 minutes (they only publish a few times a day).
+const LIVE = { on: false, every: { insiders: 10, congress: 120 }, last: {}, busy: {}, err: {}, unseen: 0 };
+async function pollOnce(name, fn) {
+  if (LIVE.busy[name]) return;
+  LIVE.busy[name] = true;
+  try {
+    const n = await fn();
+    LIVE.err[name] = null;
+    if (n) { LIVE.unseen += n; render(); }
+  } catch (e) { LIVE.err[name] = e.message; console.warn('live', name, e); }
+  finally { LIVE.busy[name] = false; LIVE.last[name] = Date.now(); }
+}
+const ago = t => { if (!t) return '–'; const s = Math.round((Date.now() - t) / 1000); return s < 60 ? s + 's ago' : Math.floor(s / 60) + 'm ' + (s % 60) + 's ago'; };
+function liveTick() {
+  const badge = $('#livebadge');
+  badge.classList.toggle('on', LIVE.on);
+  if (LIVE.on) {
+    const nextIns = Math.max(0, LIVE.every.insiders - Math.round((Date.now() - (LIVE.last.insiders || 0)) / 1000));
+    $('#livetext').innerHTML = `<b>LIVE</b> ${new Date().toLocaleTimeString()} · next check ${LIVE.busy.insiders ? 'now' : nextIns + 's'}`;
+    badge.title = `Insider filings checked ${ago(LIVE.last.insiders)} (every ${LIVE.every.insiders}s)\nHouse and Senate checked ${ago(LIVE.last.congress)} (every ${LIVE.every.congress / 60} min)` +
+      Object.entries(LIVE.err).filter(([, e]) => e).map(([k, e]) => `\nProblem with ${k}: ${e}`).join('');
+    const now = Date.now();
+    if (now - (LIVE.last.insiders || 0) >= LIVE.every.insiders * 1000) pollOnce('insiders', pollInsiders);
+    if (now - (LIVE.last.congress || 0) >= LIVE.every.congress * 1000) pollOnce('congress', async () => (await pollHouse()) + (await pollSenate()));
+  }
+  document.title = (LIVE.unseen && document.hidden ? `(${LIVE.unseen}) ` : '') + 'GovStocks';
+}
+setInterval(liveTick, 1000);
+setInterval(() => { if (!$('#tab-live').classList.contains('hide')) renderLive(); }, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { LIVE.unseen = 0; liveTick(); } });
+
+// ---------- profiles ----------
+const initials = n => n.split(/\s+/).filter(w => /^[A-Za-z]/.test(w)).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+const kpiRow = items => `<div class="kpis">${items.map(k => `<div class="kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="s">${k[2] || ''}</div></div>`).join('')}</div>`;
+const OWNER = { SP: 'Spouse', JT: 'Joint', DC: 'Child' };
+
+function openProfile(p) {
+  const cur = [...document.querySelectorAll('main > section')].find(s => !s.classList.contains('hide'));
+  if (cur && cur.id !== 'tab-profile') S.prevTab = cur.id.replace('tab-', '');
+  S.profile = p;
+  renderProfile();
+  showTab('profile');
+  if (p.type === 'member') loadPrices(S.trades.filter(t => t.member === p.name && t.ticker && t.assetType === 'ST').map(t => t.ticker)).then(renderProfile);
+  if (p.type === 'insider' && !p.data) loadInsiderProfile(p);
+}
+
+function renderProfile() {
+  const p = S.profile;
+  if (!p) return;
+  $('#profile').innerHTML = p.type === 'member' ? memberProfileHtml(p.name) : insiderProfileHtml(p);
+}
+
+// Congress members only disclose trades (with dollar ranges), so the portfolio is estimated from those trades
+function memberProfileHtml(name) {
+  const ts = S.trades.filter(t => t.member === name).sort((a, b) => (b.iso || '').localeCompare(a.iso || ''));
+  if (!ts.length) return '<div class="card empty">No trades found for this member yet.</div>';
+  const t0 = ts[0], spy = spyYtd();
+  const pos = new Map();
+  for (const t of ts) {
+    const key = t.ticker || t.asset;
+    const p = pos.get(key) || { ticker: t.ticker, asset: t.asset.replace(/\s*\([A-Z0-9.\-]+\)\s*/, ' ').replace(/\s*\[[A-Z]{2}\]\s*/, '').trim(), type: t.assetType, buys: 0, sells: 0, bAmt: 0, sAmt: 0, wb: 0, wr: 0, first: t.iso, last: t.iso, owners: new Set() };
+    const m = mid(t);
+    if (t.kind === 'Buy') {
+      p.buys++; p.bAmt += m;
+      const r = t.ticker && t.assetType === 'ST' && t.iso <= TODAY ? sinceReturn(t.ticker, t.iso) : null;
+      if (r != null) { p.wb += m; p.wr += m * r; }
+    } else if (t.kind === 'Sell') { p.sells++; p.sAmt += m; }
+    if (t.iso && t.iso < p.first) p.first = t.iso;
+    if (t.iso && t.iso > p.last) p.last = t.iso;
+    p.owners.add(OWNER[t.owner] || 'Self');
+    pos.set(key, p);
+  }
+  const rows = [...pos.values()].map(p => {
+    const ret = p.wb ? p.wr / p.wb : null, net = p.bAmt - p.sAmt;
+    return { ...p, ret, net, value: net > 0 ? net * (1 + (ret || 0)) : 0, status: net > 0 ? (p.sells ? 'Holding (part sold)' : 'Holding') : p.buys ? 'Sold' : 'Sold (bought before this year)' };
+  }).sort((a, b) => b.value - a.value || (b.bAmt + b.sAmt) - (a.bAmt + a.sAmt));
+  const total = rows.reduce((s, r) => s + r.value, 0);
+  const st = memberStats().find(m => m.member === name);
+  const annual = S.houseAnnual && S.houseAnnual[name];
+  const buys = ts.filter(t => t.kind === 'Buy'), sells = ts.filter(t => t.kind === 'Sell');
+  return `
+  <div class="phead"><div class="avatar">${esc(initials(name))}</div><div><h1>${esc(name)}</h1>
+    <div class="mut">${t0.chamber === 'Senate' ? esc(t0.state) : 'U.S. House · ' + esc(t0.state)} · ${ts.length} disclosed trades this year</div></div></div>
+  ${kpiRow([
+    ['Estimated portfolio', money(total), 'stocks still held from trades this year'],
+    ['Bought / sold', `${money(buys.reduce((s, t) => s + mid(t), 0))} / ${money(sells.reduce((s, t) => s + mid(t), 0))}`, `${buys.length} buys · ${sells.length} sells`],
+    ['Trading return', st && st.score != null ? pct(st.score) : '–', 'size-weighted, since each trade'],
+    ['vs S&P 500', st && st.score != null && spy != null ? pct(st.score - spy) : '–', 'SPY year to date ' + pct(spy, true)],
+  ])}
+  <div class="card" style="margin-bottom:16px"><h2>Portfolio (estimated)</h2>
+    <div class="sub">Built from the trades disclosed this year. Members report a dollar range per trade, so sizes use the middle of each range.</div>
+    <div class="tw"><table>${tableInner([['Asset'], ['Status'], ['Est. value', 'r'], ['Weight', 'wcell'], ['Bought', 'r'], ['Sold', 'r'], ['Return', 'r'], ['Owner'], ['First trade']],
+      rows.map(r => `<tr><td>${r.ticker ? `<span class="tk">${esc(r.ticker)}</span> ` : ''}<span class="sm">${esc(r.asset)}</span></td><td><span class="pill ${r.net > 0 ? 'buy' : 'neu'}">${r.status}</span></td><td class="r"><b>${r.value ? money(r.value) : '–'}</b></td><td class="wcell sm">${total && r.value ? (r.value / total * 100).toFixed(1) + '%<div class="wbar" style="width:' + Math.max(2, r.value / total * 100) + '%"></div>' : ''}</td><td class="r sm">${r.buys ? `${money(r.bAmt)} <span class="mut">(${r.buys})</span>` : '–'}</td><td class="r sm">${r.sells ? `${money(r.sAmt)} <span class="mut">(${r.sells})</span>` : '–'}</td><td class="r">${pct(r.ret)}</td><td class="sm mut">${esc([...r.owners].join(', '))}</td><td class="nw sm mut">${fmtDate(r.first)}</td></tr>`))}</table></div>
+    <div class="callout">Not their full net worth: members list everything they own only in their yearly financial disclosure.${annual ? ` <a href="${esc(annual.url)}" target="_blank" rel="noopener">See everything ${esc(name)} owns: annual report for ${esc(annual.year)} (PDF)</a>` : ''}</div>
+  </div>
+  <div class="card"><h2>All trades</h2><div class="sub">Newest first.</div>
+    <div class="tw"><table>${tableInner([['Traded'], ['Asset'], ['Type'], ['Owner'], ['Amount', 'r'], ['Since trade', 'r'], ['Filed'], ['']],
+      ts.map(t => `<tr><td class="nw sm">${fmtDate(t.iso)}</td><td class="asset">${t.ticker ? `<span class="tk">${esc(t.ticker)}</span> ` : ''}<span class="sm">${esc(t.asset.replace(/\s*\([A-Z0-9.\-]+\)\s*/, ' ').replace(/\s*\[[A-Z]{2}\]\s*/, ''))}</span></td><td>${kindPill(t.kind, t.kind + (t.partial ? ' (partial)' : ''))}</td><td class="sm mut">${esc(OWNER[t.owner] || 'Self')}</td><td class="r nw sm">${esc(t.amountText)}</td><td class="r">${t.ticker && t.assetType === 'ST' ? pct(sinceReturn(t.ticker, t.iso)) : '–'}</td><td class="nw sm mut">${fmtDate(t.filed)}</td><td><a class="sm" href="${esc(t.url)}" target="_blank" rel="noopener">Source</a></td></tr>`))}</table></div>
+  </div>`;
+}
+
+// Insiders: each Form 4 states how many shares they own after the transaction, so we can build their real holdings
+async function loadInsiderProfile(p) {
+  try {
+    const sub = await getJSON(`https://data.sec.gov/submissions/CIK${String(p.cik).padStart(10, '0')}.json`, 21600);
+    const r = sub.filings.recent, picks = [];
+    for (let i = 0; i < r.form.length && picks.length < 30; i++) if (r.form[i] === '4' || r.form[i] === '4/A') picks.push(i);
+    const filings = [];
+    await pool(picks, 3, async i => {
+      const dir = `https://www.sec.gov/Archives/edgar/data/${p.cik}/${r.accessionNumber[i].replace(/-/g, '')}/`;
+      const xml = await getText(dir + r.primaryDocument[i].split('/').pop(), FOREVER);
+      const doc = new DOMParser().parseFromString(xml, 'text/xml');
+      const v = (el, path) => { let e = el; for (const t of path.split('>')) e = e && e.getElementsByTagName(t)[0]; return e ? e.textContent.trim() : ''; };
+      const f = { filed: r.filingDate[i], url: dir, issuer: v(doc, 'issuer>issuerName'), issuerCik: v(doc, 'issuer>issuerCik'), ticker: v(doc, 'issuer>issuerTradingSymbol').toUpperCase(),
+        role: [v(doc, 'reportingOwnerRelationship>officerTitle'), /^(1|true)$/.test(v(doc, 'isDirector')) ? 'Director' : '', /^(1|true)$/.test(v(doc, 'isTenPercentOwner')) ? '10% owner' : ''].filter(Boolean).join(', '),
+        after: new Map(), tx: [] };
+      for (const el of [...doc.getElementsByTagName('nonDerivativeTransaction'), ...doc.getElementsByTagName('nonDerivativeHolding')]) {
+        const key = v(el, 'securityTitle>value') + '|' + v(el, 'ownershipNature>directOrIndirectOwnership>value') + '|' + v(el, 'ownershipNature>natureOfOwnership>value');
+        const after = +v(el, 'postTransactionAmounts>sharesOwnedFollowingTransaction>value');
+        if (!isNaN(after)) f.after.set(key, { shares: after, direct: v(el, 'ownershipNature>directOrIndirectOwnership>value') !== 'I', nature: v(el, 'ownershipNature>natureOfOwnership>value') });
+        if (el.tagName.endsWith('Transaction')) {
+          const code = v(el, 'transactionCoding>transactionCode'), sh = +v(el, 'transactionShares>value') || 0, px = +v(el, 'transactionPricePerShare>value') || 0;
+          f.tx.push({ date: v(el, 'transactionDate>value').slice(0, 10), code, label: F4_CODES[code] || code, shares: sh, price: px, acquired: v(el, 'transactionAcquiredDisposedCode>value') === 'A' });
+        }
+      }
+      filings.push(f);
+    });
+    filings.sort((a, b) => b.filed.localeCompare(a.filed));
+    // holdings: the most recent filing per company has the current share count
+    const byIssuer = new Map();
+    for (const f of filings) if (!byIssuer.has(f.issuerCik || f.issuer)) byIssuer.set(f.issuerCik || f.issuer, f);
+    const holdings = [...byIssuer.values()].map(f => {
+      const parts = [...f.after.values()];
+      return { issuer: f.issuer, ticker: f.ticker, role: f.role, asOf: f.filed, url: f.url, shares: parts.reduce((s, x) => s + x.shares, 0),
+        direct: parts.filter(x => x.direct).reduce((s, x) => s + x.shares, 0), indirect: parts.filter(x => !x.direct).map(x => x.nature).filter(Boolean) };
+    }).filter(h => h.shares > 0);
+    p.data = { name: titleCase(sub.name || p.name), filings, holdings, more: r.form.filter(x => x === '4').length > picks.length };
+    renderProfile();
+    await loadPrices(holdings.map(h => h.ticker).concat(filings.map(f => f.ticker)));
+  } catch (e) {
+    p.data = { error: e.message };
+  }
+  if (S.profile === p) renderProfile();
+}
+
+function insiderProfileHtml(p) {
+  const head = name => `<div class="phead"><div class="avatar">${esc(initials(name))}</div><div><h1>${esc(name)}</h1><div class="mut">Company insider · SEC filer ${esc(p.cik)}</div></div></div>`;
+  if (!p.data) return head(p.name) + '<div class="card empty">Loading this insider\'s SEC filings…</div>';
+  if (p.data.error) return head(p.name) + `<div class="card empty">Couldn't load filings: ${esc(p.data.error)}</div>`;
+  const d = p.data;
+  const hs = d.holdings.map(h => { const px = h.ticker && S.prices[h.ticker] ? S.prices[h.ticker].last : null; return { ...h, px, value: px ? px * h.shares : null }; }).sort((a, b) => (b.value || 0) - (a.value || 0));
+  const total = hs.reduce((s, h) => s + (h.value || 0), 0);
+  const tx = d.filings.flatMap(f => f.tx.map(t => ({ ...t, f }))).sort((a, b) => b.date.localeCompare(a.date));
+  const bought = tx.filter(t => t.code === 'P').reduce((s, t) => s + t.shares * t.price, 0), sold = tx.filter(t => t.code === 'S').reduce((s, t) => s + t.shares * t.price, 0);
+  return head(d.name) + kpiRow([
+    ['Portfolio value', money(total), `${hs.length} ${hs.length === 1 ? 'company' : 'companies'}, at today's prices`],
+    ['Bought on the market', money(bought), `${tx.filter(t => t.code === 'P').length} purchases in recent filings`],
+    ['Sold on the market', money(sold), `${tx.filter(t => t.code === 'S').length} sales in recent filings`],
+    ['Filings read', d.filings.length, d.more ? 'their 30 most recent Form 4s' : 'all of their recent Form 4s'],
+  ]) + `
+  <div class="card" style="margin-bottom:16px"><h2>Portfolio</h2>
+    <div class="sub">Shares they own in each company where they are an insider, from their most recent filing for that company.</div>
+    <div class="tw"><table>${tableInner([['Company'], ['Role'], ['Shares', 'r'], ['Price', 'r'], ['Value', 'r'], ['Weight', 'wcell'], ['YTD', 'r'], ['As of']],
+      hs.map(h => `<tr><td>${h.ticker ? `<span class="tk">${esc(h.ticker)}</span> ` : ''}<span class="sm">${esc(h.issuer)}</span></td><td class="sm mut">${esc(h.role)}</td><td class="r">${num(h.shares)}${h.indirect.length ? `<div class="sm mut">incl. ${esc(h.indirect.slice(0, 2).join(', '))}</div>` : ''}</td><td class="r">${h.px ? '$' + h.px.toFixed(2) : '–'}</td><td class="r"><b>${money(h.value)}</b></td><td class="wcell sm">${total && h.value ? (h.value / total * 100).toFixed(1) + '%<div class="wbar" style="width:' + Math.max(2, h.value / total * 100) + '%"></div>' : ''}</td><td class="r">${h.ticker ? pct(ytd(h.ticker)) : '–'}</td><td class="nw sm mut"><a href="${esc(h.url)}" target="_blank" rel="noopener">${fmtDate(h.asOf)}</a></td></tr>`), 'No current share holdings reported.')}</table></div>
+    <div class="callout">Covers only companies where this person files as an insider. Stock options and other derivatives aren't counted.</div>
+  </div>
+  <div class="card"><h2>All movements</h2><div class="sub">Every stock transaction in their recent filings, newest first.</div>
+    <div class="tw"><table>${tableInner([['Date'], ['Company'], ['Move'], ['Shares', 'r'], ['Price', 'r'], ['Value', 'r'], ['']],
+      tx.map(t => `<tr><td class="nw sm">${fmtDate(t.date)}</td><td>${t.f.ticker ? `<span class="tk">${esc(t.f.ticker)}</span> ` : ''}<span class="sm">${esc(t.f.issuer)}</span></td><td>${kindPill(t.code === 'P' ? 'Buy' : t.code === 'S' ? 'Sell' : 'Other', t.label)}</td><td class="r">${t.acquired ? '+' : '−'}${num(t.shares)}</td><td class="r">${t.price ? '$' + t.price.toFixed(2) : '–'}</td><td class="r">${t.price ? money(t.shares * t.price) : '–'}</td><td><a class="sm" href="${esc(t.f.url)}" target="_blank" rel="noopener">Filing</a></td></tr>`), 'No transactions.')}</table></div>
+  </div>`;
+}
+
+// table() writes into an element; profiles need the HTML string
+function tableInner(head, rows, emptyMsg) {
+  return `<thead><tr>${head.map(h => `<th class="${h[1] || ''}">${h[0]}</th>`).join('')}</tr></thead><tbody>${rows.length ? rows.join('') : `<tr><td colspan="${head.length}" class="empty">${emptyMsg || 'Nothing yet.'}</td></tr>`}</tbody>`;
+}
+
+function renderAll() { renderLive(); renderLeaders(); renderCongress(); renderInvestors(); renderInsiders(); if (!$('#tab-profile').classList.contains('hide')) renderProfile(); }
+
+// ---------- events ----------
+function showTab(name) {
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  document.querySelectorAll('main > section').forEach(s => s.classList.toggle('hide', s.id !== 'tab-' + name));
+  window.scrollTo(0, 0);
+}
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showTab(b.dataset.tab); });
+document.addEventListener('click', e => {
+  const m = e.target.closest('[data-member]');
+  if (m) { openProfile({ type: 'member', name: m.dataset.member }); return; }
+  const ins = e.target.closest('[data-insider]');
+  if (ins) { openProfile({ type: 'insider', cik: ins.dataset.insider, name: ins.dataset.name }); return; }
+  const t = e.target.closest('[data-ticker]');
+  if (t) { $('#f-member').value = ''; $('#f-q').value = t.dataset.ticker; renderCongress(); showTab('congress'); return; }
+  const inv = e.target.closest('[data-inv]');
+  if (inv) { S.selInvestor = inv.dataset.inv; renderInvestors(); showTab('investors'); return; }
+  const so = e.target.closest('[data-sort]');
+  if (so) { const k = so.dataset.sort; S.csort = { key: k, dir: S.csort.key === k ? -S.csort.dir : -1 }; renderCongress(); }
+});
+['#f-q', '#f-member', '#f-kind', '#f-asset', '#f-chamber'].forEach(s => $(s).addEventListener('input', () => { S.congressLimit = 200; renderCongress(); }));
+['#i-q', '#i-kind'].forEach(s => $(s).addEventListener('input', renderInsiders));
+['#l-q', '#l-src', '#l-kind', '#l-new'].forEach(s => $(s).addEventListener('input', () => { S.liveLimit = 300; renderLive(); }));
+$('#l-more').addEventListener('click', () => { S.liveLimit += 300; renderLive(); });
+$('#p-back').addEventListener('click', () => showTab(S.prevTab || 'live'));
+$('#f-chg').addEventListener('input', renderInvestors);
+$('#c-more').addEventListener('click', () => { S.congressLimit += 300; renderCongress(); });
+$('#refresh').addEventListener('click', () => { try { sessionStorage.setItem('gt-force', '1'); } catch {} location.reload(); });
+
+// ---------- boot ----------
+(async function boot() {
+  renderAll();
+  const fail = (id, e) => { console.error(e); prog(id, 'failed: ' + e.message, 1, 1, 'err'); };
+  // three independent chains; each fetches prices for its own tickers as soon as it has them
+  await Promise.all([
+    loadPrices(['SPY']),
+    loadInvestors().catch(e => fail('Investors', e))
+      .then(() => loadPrices(S.investors.flatMap(v => v.holdings.filter(h => !h.put && h.value > 0).slice(0, 15).map(h => h.ticker)))),
+    loadHouse().catch(e => fail('Congress', e))
+      .then(() => loadPrices(S.trades.filter(t => isStockTrade(t) && t.iso >= `${YEAR - 1}-11-01`).map(t => t.ticker))),
+    loadSenate().catch(e => fail('Senate', e))
+      .then(() => loadPrices(S.trades.filter(t => t.chamber === 'Senate' && isStockTrade(t) && t.iso >= `${YEAR - 1}-11-01`).map(t => t.ticker))),
+    loadInsiders().catch(e => fail('Insiders', e))
+      .then(() => loadPrices(S.insiders.map(i => i.ticker))),
+  ]);
+  prog('Prices', `${Object.values(S.prices).filter(Boolean).length} tickers priced`, 1, 1, 'done');
+  renderAll();
+  // start watching for new filings
+  LIVE.last = { insiders: Date.now(), congress: Date.now() };
+  LIVE.on = true;
+  liveTick();
+})();
+</script>
+</body>
+</html>
