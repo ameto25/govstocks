@@ -130,7 +130,9 @@ Recomendación: empezar con **A**. Si hace falta más rapidez o hay bloqueos, pa
 - **Decidido (02-12-2026):** repositorio público, GitHub Pages, actualización cada 15 minutos. Correo de la SEC en el secret `GOVSTOCKS_UA`.
 - **En línea desde el 03-12-2026 (UTC):** https://ameto25.github.io/govstocks/ — primera ejecución correcta en 1 min 22 s; ni la Cámara ni la SEC bloquean a GitHub.
 - Ojo: GitHub desactiva las tareas programadas de un repositorio público tras 60 días sin commits. Si pasa, se reactivan desde la pestaña Actions.
-- **Pendiente:** proveedor de precios, revisión legal de los textos, dominio propio y avisos si una fuente falla varias horas.
+- 03-12-2026: acciones del workflow actualizadas (ya no usan Node 20). La web oculta YTD Leaders hasta que haya precios y lleva `noindex` mientras sea beta (`build-site.js --index` lo quita).
+- **Importante antes de cobrar:** la ley de ética (Ethics in Government Act, 5 U.S.C. § 13107(c)) prohíbe el uso comercial de las declaraciones financieras de **todo** el Congreso, también de la Cámara, salvo a los medios de comunicación. Hay que consultarlo con un abogado antes de poner anuncios o suscripción. GitHub Pages tampoco admite webs comerciales: habrá que cambiar de hosting.
+- **Pendiente:** proveedor de precios, revisión legal de los textos, buscar la marca en la USPTO, decidir el dominio y activar el aviso por correo si falla una ejecución (github.com/settings/notifications → Actions → "Only notify for failed workflows").
 
 ### Conflicto entre las decisiones 1 y 4
 
