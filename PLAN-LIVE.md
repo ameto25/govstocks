@@ -127,7 +127,10 @@ Recomendación: empezar con **A**. Si hace falta más rapidez o hay bloqueos, pa
 - Añadidos en About: aviso de que no es asesoramiento, condiciones de uso, privacidad y retraso de las declaraciones. Pie de página con el aviso. **Conviene que un abogado revise estos textos antes de lanzar.**
 - Revisado en móvil (375 px).
 - `job/build-site.js` arma `site/`. Borrador de GitHub Actions en `.github/workflows/update-data.yml` (solo manual por ahora).
-- **Decisiones pendientes:** dónde alojarla y si el repositorio pasa a público (ver abajo), y el proveedor de precios.
+- **Decidido (02-12-2026):** repositorio público, GitHub Pages, actualización cada 15 minutos. Correo de la SEC en el secret `GOVSTOCKS_UA`.
+- **En línea desde el 03-12-2026 (UTC):** https://ameto25.github.io/govstocks/ — primera ejecución correcta en 1 min 22 s; ni la Cámara ni la SEC bloquean a GitHub.
+- Ojo: GitHub desactiva las tareas programadas de un repositorio público tras 60 días sin commits. Si pasa, se reactivan desde la pestaña Actions.
+- **Pendiente:** proveedor de precios, revisión legal de los textos, dominio propio y avisos si una fuente falla varias horas.
 
 ### Conflicto entre las decisiones 1 y 4
 
