@@ -27,8 +27,8 @@ http.createServer((req, res) => {
   if (!f) {
     const notFound = path.join(dir, '404.html');
     res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
-    return fs.existsSync(notFound) ? fs.createReadStream(notFound).pipe(res) : res.end('not found');
+    return fs.existsSync(notFound) ? fs.createReadStream(notFound).on('error', () => res.destroy()).pipe(res) : res.end('not found');
   }
   res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' });
-  fs.createReadStream(f).pipe(res);
+  fs.createReadStream(f).on('error', () => res.destroy()).pipe(res);   // e.g. a file without read permission
 }).listen(port, '127.0.0.1', () => console.log(`Serving ${dir} on http://localhost:${port}`));

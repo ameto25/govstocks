@@ -1,4 +1,6 @@
-# GovStocks (govstocks.com)
+# GovStocks
+
+> **Versión 2 (rama `redesign/v2`)**: la web publicada pasa a ser `web/` (Next.js, widgets, modo claro/oscuro, una página por congresista, fondo y ticker). Lo de abajo describe el **modo local antiguo** para Windows, que se mantiene como herramienta interna. Ver `web/README.md`, `CLAUDE.md` (reglas y agentes) y `docs/` (monetización y preguntas legales).
 
 Una app que sigue todas las operaciones con acciones de:
 
