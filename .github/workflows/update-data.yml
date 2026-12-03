@@ -34,11 +34,11 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
           cache-dependency-path: job/package-lock.json
 
@@ -46,7 +46,7 @@ jobs:
         working-directory: job
 
       # Previous data and parsed filings: each run only reads what's new, and keeps the last good files if a source fails
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v6
         with:
           path: |
             data
@@ -62,7 +62,7 @@ jobs:
         run: node run.js ${{ inputs.force && '--force' || '' }}
         continue-on-error: true   # a failed source keeps its old file; meta.json says so and the step is marked below
 
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@v6
         if: always()
         with:
           path: |
@@ -72,12 +72,12 @@ jobs:
 
       - run: node job/build-site.js
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site
 
       - id: deploy
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
       - name: Report failed sources
         if: steps.job.outcome == 'failure'
