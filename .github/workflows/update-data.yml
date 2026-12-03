@@ -1,10 +1,16 @@
-# Runs the data job, builds the site and publishes it to GitHub Pages.
+# Runs the data job, builds the site (web/, Next.js static export) and publishes it to GitHub Pages.
 # Runs every 15 minutes, and by hand from the Actions tab ("Update data" → Run workflow).
 #
 # Needs:
 # - repository secret GOVSTOCKS_UA, e.g. "GovStocks/1.0 (contact: you@example.com)" (the SEC asks for a contact email)
 # - Settings → Pages → Source: "GitHub Actions"
-# The repository is public, so Actions minutes and GitHub Pages are free.
+# - Settings → Environments → github-pages → Deployment branches: only "main"
+# The repository is public, so Actions minutes and GitHub Pages are free (GitHub Pages: non-commercial use only).
+#
+# Security: every job gets only the permissions it needs, and only one write permission at most.
+# The data is produced and saved in "data", which runs only the job's own dependencies; the website's
+# npm packages run later in "site", which can't touch the cache, the saved data or the repository.
+# Actions are pinned to full commit SHAs (Dependabot keeps them up to date: .github/dependabot.yml).
 name: Update data
 
 on:
@@ -17,26 +23,27 @@ on:
   schedule:
     - cron: '*/15 * * * *'   # every 15 minutes (GitHub may start it a few minutes late)
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+permissions: {}
 
 concurrency:
   group: update-data
   cancel-in-progress: false
 
 jobs:
-  update:
+  data:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+    permissions:
+      contents: read
+    outputs:
+      failed: ${{ steps.job.outcome == 'failure' }}
+      persist: ${{ steps.when.outputs.persist }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
@@ -46,7 +53,7 @@ jobs:
         working-directory: job
 
       # Previous data and parsed filings: each run only reads what's new, and keeps the last good files if a source fails
-      - uses: actions/cache/restore@v6
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             data
@@ -54,15 +61,31 @@ jobs:
           key: govstocks-data-${{ github.run_id }}
           restore-keys: govstocks-data-
 
+      # The Actions cache is deleted after 7 days without use: then start from the daily copy in the "data" branch
+      - name: Restore data from the data branch if the cache is gone
+        if: hashFiles('data/meta.json') == ''
+        run: |
+          if git fetch --depth=1 origin data; then
+            git archive FETCH_HEAD data | tar -x
+            echo "Restored $(ls data | wc -l) files from the data branch"
+          else
+            echo "No data branch yet: starting from scratch"
+          fi
+
       - name: Run data job
         id: job
         working-directory: job
         env:
           GOVSTOCKS_UA: ${{ secrets.GOVSTOCKS_UA }}
-        run: node run.js ${{ inputs.force && '--force' || '' }}
-        continue-on-error: true   # a failed source keeps its old file; meta.json says so and the step is marked below
+          FORCE: ${{ inputs.force && '--force' || '' }}
+        run: node run.js $FORCE
+        continue-on-error: true   # a failed source keeps its old file; meta.json says so and the "report" job fails
 
-      - uses: actions/cache/save@v6
+      - name: Show which source failed
+        if: steps.job.outcome == 'failure'
+        run: cat data/meta.json
+
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: always()
         with:
           path: |
@@ -70,18 +93,133 @@ jobs:
             job/.cache
           key: govstocks-data-${{ github.run_id }}
 
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: data
+          path: data/*.json
+          retention-days: 1
+
+      # Once a day (and on manual runs) the data is also saved to the "data" branch.
+      # The whole 06:00 UTC hour, so a late cron still hits it; unchanged data makes no commit.
+      - name: Decide whether to save the data today
+        id: when
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = workflow_dispatch ] || [ "$(date -u +%H)" = 06 ]; then
+            echo "persist=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  site:
+    needs: data
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: data
+          path: data
+
+      - run: npm ci
+        working-directory: web
+
+      - name: Build the site
+        working-directory: web
+        env:
+          BASE_PATH: /govstocks   # https://ameto25.github.io/govstocks/ (empty for a custom domain)
+          NEXT_TELEMETRY_DISABLED: 1
+        run: npm run build
+
       - run: node job/build-site.js
 
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: site
 
+  deploy:
+    needs: site
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
-      - name: Report failed sources
-        if: steps.job.outcome == 'failure'
+  # Daily: keep a copy of data/*.json in the "data" branch (used when the Actions cache is gone).
+  persist:
+    needs: data
+    if: needs.data.outputs.persist == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: data
+          path: incoming
+
+      - name: Check the files before saving them
         run: |
-          echo "::warning::A data source failed; the site kept its previous data for it. Details in data/meta.json:"
-          cat data/meta.json
+          test -f incoming/meta.json
+          for f in incoming/*.json; do jq empty "$f"; done
+          jq -e '.sources | type == "object"' incoming/meta.json > /dev/null
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: repo
+
+      - name: Commit the data to the data branch
+        working-directory: repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch --depth=1 origin data; then git switch -c data FETCH_HEAD; else git switch --orphan data; git rm -rfq . || true; fi
+          mkdir -p data && cp ../incoming/*.json data/
+          git add data
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -qm "Data $(date -u +%Y-%m-%d)"
+          git push origin data
+
+  # GitHub disables scheduled workflows after 60 days without repository activity: re-enable it daily.
+  keepalive:
+    needs: data
+    if: needs.data.outputs.persist == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Keep the schedule enabled
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: gh workflow enable update-data.yml --repo "$REPO"
+
+  report:
+    needs: [data, deploy]
+    if: always() && needs.data.outputs.failed == 'true'
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Report failed sources
+        run: |
+          echo "::warning::A data source failed; the site kept its previous data for it. See data/meta.json in the data job log."
           exit 1

@@ -13,6 +13,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createCache, createNet } from './lib/util.js';
+import { suspiciousEmpty } from './lib/guards.js';
 import { loadHouse } from './sources/house.js';
 import { loadInsiders } from './sources/insiders.js';
 import { loadInvestors } from './sources/investors.js';
@@ -95,8 +96,9 @@ for (const name of picked.length ? picked : ALL) {
   try {
     const data = await src.run();
     const n = src.count(data);
-    // a source that suddenly returns nothing is more likely broken than empty: keep the old file
-    if (n === 0 && (m.count || 0) > 0) throw new Error(`returned 0 records (previous run had ${m.count})`);
+    // a source that suddenly returns nothing is more likely broken than empty: keep the old file (not on New Year)
+    const prevYear = n === 0 ? ((await readJSON(path.join(OUT, src.file))) || {}).year : null;
+    if (suspiciousEmpty({ count: n, prevCount: m.count || 0, prevYear, year })) throw new Error(`returned 0 records (previous run had ${m.count})`);
     const info = src.info(data);
     delete data._info;
     await writeJSON(src.file, { year, updatedAt: new Date().toISOString(), ...data });

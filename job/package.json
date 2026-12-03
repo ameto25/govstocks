@@ -4,7 +4,8 @@
   "description": "Downloads public filings and writes data/*.json for the GovStocks static site",
   "type": "module",
   "scripts": {
-    "update": "node run.js"
+    "update": "node run.js",
+    "test": "node --test test/*.test.js"
   },
   "engines": {
     "node": ">=20"

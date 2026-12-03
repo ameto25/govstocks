@@ -1,0 +1,20 @@
+# Weekly update PRs for npm packages and for the pinned GitHub Actions SHAs.
+# Each PR goes through CI and a review (see CLAUDE.md): never merge third-party updates unread.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /job
+    schedule: { interval: weekly }
+    groups:
+      job-deps: { patterns: ["*"] }
+  - package-ecosystem: npm
+    directory: /web
+    schedule: { interval: weekly }
+    groups:
+      web-minor:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    groups:
+      actions: { patterns: ["*"] }
