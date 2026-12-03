@@ -7,3 +7,7 @@ cache/
 # Node.js (proceso de datos)
 node_modules/
 snapshot-out/
+
+# Salida y caché del proceso de datos (job/)
+data/
+job/.cache/

@@ -111,6 +111,15 @@ Recomendación: empezar con **A**. Si hace falta más rapidez o hay bloqueos, pa
 - Cuenta de GitHub creada: `ameto25`.
 - **Siguiente paso:** terminar el inicio de sesión de `gh`. En la terminal, ejecuta `gh auth login --hostname github.com --git-protocol https --web`, responde **Y**, copia el código y autorízalo en el navegador. Después se crea el repositorio privado `govstocks`, se sube el commit y empieza la Fase 1.
 
+### Estado (02-12-2026): Fase 1 empezada
+
+- Repositorio privado `ameto25/govstocks` en GitHub. Invitado `niconv10` (Nicolás) con permiso de escritura.
+- Nuevo proceso de datos en `job/` (ver `job/README.md`): `node run.js` escribe `data/congress.json` (Cámara), `data/insiders.json` (Form 4, 30 días acumulados), `data/investors.json` (13F) y `data/meta.json`.
+- Comprobado: las operaciones de la Cámara salen idénticas a las de la app en el navegador (425 de 425 informes comparados con la foto del 28-11). Primera ejecución completa: ~1 min. Las siguientes: unos segundos, porque solo leen lo nuevo.
+- Si una fuente falla, se conserva su archivo anterior y `meta.json` lo indica (probado cortando la red).
+- **Falta en la Fase 1:** precios (pendiente de proveedor), perfiles de directivos bajo demanda y, más adelante, el Senado.
+- **Siguiente:** Fase 2 (que `app/index.html` lea `data/*.json`) y la tarea programada de GitHub Actions.
+
 ### Conflicto entre las decisiones 1 y 4
 
 Según una búsqueda del 27-11-2026, ningún proveedor conocido permite mostrar precios en una web comercial con su plan gratuito. Los planes gratis de Alpha Vantage, Twelve Data, Tiingo, Marketstack, EODHD, Finnhub y Massive (antes Polygon.io) son para uso personal, interno o no comercial. Algunos planes baratos sí incluyen uso comercial (por ejemplo, el plan de 9,99 $/mes de Marketstack, según una comparativa), pero los planes con derechos de "display & redistribution" pueden ser mucho más caros. Las fuentes son blogs de comparativas y no coinciden en todo: hay que leer las condiciones actuales de cada proveedor antes de elegir.

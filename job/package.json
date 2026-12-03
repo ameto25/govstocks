@@ -1,0 +1,17 @@
+{
+  "name": "govstocks-job",
+  "private": true,
+  "description": "Downloads public filings and writes data/*.json for the GovStocks static site",
+  "type": "module",
+  "scripts": {
+    "update": "node run.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@xmldom/xmldom": "^0.9.12",
+    "jszip": "^3.10.2",
+    "pdfjs-dist": "^4.10.38"
+  }
+}
