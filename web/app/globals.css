@@ -1,0 +1,156 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-up: var(--up);
+  --color-up-soft: var(--up-soft);
+  --color-down: var(--down);
+  --color-down-soft: var(--down-soft);
+  --color-warn: var(--warn);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* GovStocks tokens. Text colors meet WCAG AA (4.5:1) on --background and --card in both themes:
+   check with the accessibility-auditor agent when you change them. */
+:root {
+  color-scheme: light;
+  --background: #f6f7f9;
+  --foreground: #101318;
+  --card: #ffffff;
+  --card-foreground: #101318;
+  --popover: #ffffff;
+  --popover-foreground: #101318;
+  --primary: #1a5fd6;
+  --primary-foreground: #ffffff;
+  --secondary: #eef0f3;
+  --secondary-foreground: #101318;
+  --muted: #eef0f3;
+  --muted-foreground: #586170;
+  --accent: #e8eefb;
+  --accent-foreground: #0f3d8c;
+  --destructive: #b42318;
+  --border: #e2e5ea;
+  --input: #cfd4dc;
+  --ring: #1a5fd6;
+  --up: #067a3f;
+  --up-soft: #e3f4ea;
+  --down: #b42318;
+  --down-soft: #fbe9e7;
+  --warn: #8a5a00;
+  --chart-1: #067a3f;
+  --chart-2: #c4372c;
+  --chart-3: #1a5fd6;
+  --chart-4: #8a5a00;
+  --chart-5: #6b4fc8;
+  --radius: 0.875rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #101318;
+  --sidebar-primary: #1a5fd6;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eef0f3;
+  --sidebar-accent-foreground: #101318;
+  --sidebar-border: #e2e5ea;
+  --sidebar-ring: #1a5fd6;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #0a0c0f;
+  --foreground: #e9ecf1;
+  --card: #12151a;
+  --card-foreground: #e9ecf1;
+  --popover: #171b21;
+  --popover-foreground: #e9ecf1;
+  --primary: #5b9bff;
+  --primary-foreground: #06101f;
+  --secondary: #1b2027;
+  --secondary-foreground: #e9ecf1;
+  --muted: #1b2027;
+  --muted-foreground: #9aa4b2;
+  --accent: #16233a;
+  --accent-foreground: #cfe0ff;
+  --destructive: #ff7a6e;
+  --border: #242a33;
+  --input: #343c47;
+  --ring: #5b9bff;
+  --up: #3ddc84;
+  --up-soft: #0f2a1b;
+  --down: #ff7a6e;
+  --down-soft: #331512;
+  --warn: #f0b429;
+  --chart-1: #3ddc84;
+  --chart-2: #ff7a6e;
+  --chart-3: #5b9bff;
+  --chart-4: #f0b429;
+  --chart-5: #a993ff;
+  --sidebar: #12151a;
+  --sidebar-foreground: #e9ecf1;
+  --sidebar-primary: #5b9bff;
+  --sidebar-primary-foreground: #06101f;
+  --sidebar-accent: #1b2027;
+  --sidebar-accent-foreground: #e9ecf1;
+  --sidebar-border: #242a33;
+  --sidebar-ring: #5b9bff;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+@layer base {
+  /* Numbers line up in tables and widgets */
+  .num { font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  }
+}

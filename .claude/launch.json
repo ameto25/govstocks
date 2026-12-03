@@ -23,6 +23,30 @@
         "8792"
       ],
       "port": 8792
+    },
+    {
+      "name": "web-out",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "job/serve-site.js",
+        "web/out",
+        "8793"
+      ],
+      "port": 8793
+    },
+    {
+      "name": "web-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "web",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "3000"
+      ],
+      "port": 3000
     }
   ]
 }
