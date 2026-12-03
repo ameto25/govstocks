@@ -5,8 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GovStocks</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f6feb'/%3E%3Cpath d='M6 22l6-7 5 4 9-10' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
 :root{
   --bg:#f6f7f9; --panel:#ffffff; --panel2:#f0f2f5; --text:#14171c; --muted:#5f6876; --line:#e2e5ea;
@@ -77,6 +75,20 @@ tbody tr:hover td{background:var(--panel2)}
 .note{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:16px}
 .about{max-width:760px} .about h3{margin:20px 0 6px;font-size:15px} .about p,.about li{color:var(--muted)}
 .hide{display:none}
+body.static .only-local{display:none} body:not(.static) .only-static{display:none}
+@media (max-width:640px){
+  .bar{gap:8px 12px;padding:10px 12px}
+  .brand small{display:none}
+  nav{order:3;width:100%;margin-left:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  nav button{flex:none;padding:6px 10px}
+  .livebadge{margin-left:auto}
+  main{padding:12px 8px}
+  .filters input{min-width:0;flex-basis:100%}
+  .kpis{grid-template-columns:1fr 1fr;gap:8px}
+  .kpi{padding:10px 12px} .kpi .v{font-size:19px}
+}
+footer{max-width:1280px;margin:0 auto;padding:8px 16px 28px;font-size:12px;color:var(--muted)}
+footer a{cursor:pointer}
 .phead{display:flex;align-items:center;gap:14px;margin-bottom:16px;flex-wrap:wrap}
 .avatar{width:52px;height:52px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:19px;flex:none}
 .phead h1{font-size:22px;margin:0} .phead .mut{font-size:13px}
@@ -222,24 +234,46 @@ tr.fresh td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
     <div class="card"><div class="about" style="padding:4px 20px 20px">
       <h3>Where the data comes from</h3>
       <ul>
-        <li><b>Congress:</b> Periodic Transaction Reports (STOCK Act) from the House Clerk at disclosures-clerk.house.gov and from the Senate at efdsearch.senate.gov. The app reads each House PDF and Senate report and pulls out the trades. Paper filings that were scanned as images can't be read. The Senate site requires accepting its terms of use (no commercial use, credit rating or fundraising). The local server accepts them for you, so this app is for personal research only.</li>
-        <li><b>Famous investors:</b> 13F-HR filings from SEC EDGAR. These are quarterly snapshots filed up to 45 days after the quarter ends, so they show positions, not exact trade dates. Edit <code>config.json</code> to add or remove investors.</li>
-        <li><b>Insiders:</b> the latest Form 4 filings on SEC EDGAR.</li>
-        <li><b>Prices:</b> daily closes from Yahoo Finance's public chart data.</li>
+        <li class="only-local"><b>Congress:</b> Periodic Transaction Reports (STOCK Act) from the House Clerk at disclosures-clerk.house.gov and from the Senate at efdsearch.senate.gov. The app reads each House PDF and Senate report and pulls out the trades. Paper filings that were scanned as images can't be read. The Senate site requires accepting its terms of use (no commercial use, credit rating or fundraising). The local server accepts them for you, so this app is for personal research only.</li>
+        <li class="only-static"><b>Congress:</b> Periodic Transaction Reports (STOCK Act) filed by members of the U.S. House with the House Clerk (disclosures-clerk.house.gov). Each PDF is read automatically to pull out the trades. Paper filings that were scanned as images can't be read. Senate trades are not included yet.</li>
+        <li><b>Famous investors:</b> 13F-HR filings from SEC EDGAR. These are quarterly snapshots filed up to 45 days after the quarter ends, so they show positions, not exact trade dates.<span class="only-local"> Edit <code>config.json</code> to add or remove investors.</span></li>
+        <li><b>Insiders:</b> the latest Form 4 filings on SEC EDGAR<span class="only-static">, kept for 30 days</span>.</li>
+        <li class="only-local"><b>Prices:</b> daily closes from Yahoo Finance's public chart data.</li>
+        <li class="only-static"><b>Prices:</b> not included yet, so returns and leaderboards are empty for now.</li>
       </ul>
+      <p class="only-static">The data is refreshed automatically every few minutes. The badge at the top shows when it last changed; hover over it to see each source. Every row links to the original public filing.</p>
       <h3>How returns are estimated</h3>
       <p>Congress members report a dollar <i>range</i> (for example $1,001 to $15,000) and a trade date, not a price. Returns use the closing price on the trade date and the latest price. Trade size uses the middle of the range. Investor returns apply each stock's year-to-date move to the latest reported portfolio weights. Treat all figures as rough estimates.</p>
+      <p>Disclosures arrive late: members of Congress can file up to 45 days after a trade, and 13F reports up to 45 days after the quarter ends. A trade shown here may already be weeks old.</p>
       <h3>Not covered yet</h3>
       <p>Options and bonds in the leaderboards.</p>
-      <h3>Disclaimer</h3>
-      <p>This is a research tool built on public disclosures. It is not investment advice. Disclosures can be filed up to 45 days after a trade.</p>
+      <h3 id="legal">Not investment advice</h3>
+      <p>GovStocks is an information and research tool built on public disclosures. Nothing on this site is investment, financial, legal or tax advice, or a recommendation to buy or sell any security. Figures are estimates and may be incomplete, late or wrong. Check the original filing before relying on anything you see here, and do your own research or talk to a licensed professional.</p>
+      <h3>Terms of use</h3>
+      <p>The site is provided "as is", without warranties of any kind. We are not liable for losses or decisions made using it. The underlying filings are public records from the U.S. House and the SEC; GovStocks is not affiliated with or endorsed by them, or by any person or company shown. Don't use this site to harass anyone or to break any law.</p>
+      <h3>Privacy</h3>
+      <p class="only-static">This page sets no cookies, has no accounts and runs no analytics or ads. It only downloads its data files from this same site. The hosting provider may keep standard server logs (such as IP addresses) for security.</p>
+      <p class="only-local">This local app keeps its downloads in the <code>cache</code> folder and your browser's local storage on this computer. Nothing is sent anywhere else.</p>
     </div></div>
   </section>
 </main>
+<footer>Public disclosures from the U.S. House and the SEC. Figures are estimates. Not investment advice. <a data-goto="about">Sources, terms and privacy</a></footer>
 
 <script>
 'use strict';
-pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+// Two ways to run this page:
+// - local (start.ps1): downloads and reads every filing itself through the local proxy (/api/...).
+// - published (STATIC): a scheduled job has already prepared data/*.json next to this page; it reads those
+//   and checks data/meta.json every minute for updates. Chosen at boot by whether data/meta.json exists.
+let STATIC = false;
+const loadScript = src => new Promise((ok, no) => {
+  const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('could not load ' + src)); document.head.appendChild(s);
+});
+// PDF and ZIP readers are only needed in local mode
+async function loadLocalLibs() {
+  await Promise.all([loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'), loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js')]);
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
 
 const YEAR = new Date().getFullYear();
 const YEAR_START = `${YEAR}-01-01`;
@@ -754,6 +788,8 @@ function table(el, head, rows, emptyMsg) {
 const memberLink = m => `<span class="linkish" data-member="${esc(m)}" title="See portfolio">${esc(m)}</span>`;
 const insiderLink = i => i.ownerCik ? `<span class="linkish" data-insider="${esc(i.ownerCik)}" data-name="${esc(i.owner || i.who)}" title="See portfolio">${esc(i.owner || i.who)}</span>` : esc(i.owner || i.who);
 const spyYtd = () => ytd('SPY');
+// leaderboard returns need prices; the published site has none until a licensed price feed is added
+const waitPrices = () => STATIC && !Object.keys(S.prices).length ? 'Returns appear once price data is added.' : 'Waiting for prices…';
 
 function renderLeaders() {
   const yr = S.trades.filter(t => t.iso.startsWith(String(YEAR)));
@@ -761,8 +797,8 @@ function renderLeaders() {
   const insBuys = S.insiders.filter(i => i.kind === 'Buy');
   const spy = spyYtd();
   $('#kpis').innerHTML = [
-    ['Congress trades this year', yr.length.toLocaleString(), `${members.size} members · ${S.filings + (S.senFilings || 0)} filings`],
-    ['Buys / sells', `${yr.filter(t => t.kind === 'Buy').length} / ${yr.filter(t => t.kind === 'Sell').length}`, `House ${yr.filter(t => t.chamber === 'House').length.toLocaleString()} · Senate ${yr.filter(t => t.chamber === 'Senate').length.toLocaleString()}`],
+    ['Congress trades this year', yr.length.toLocaleString(), `${members.size} members · ${(S.filings || 0) + (S.senFilings || 0)} filings`],
+    ['Buys / sells', `${yr.filter(t => t.kind === 'Buy').length} / ${yr.filter(t => t.kind === 'Sell').length}`, (yr.some(t => t.chamber === 'Senate') ? `House ${yr.filter(t => t.chamber === 'House').length.toLocaleString()} · Senate ${yr.filter(t => t.chamber === 'Senate').length.toLocaleString()}` : 'U.S. House only')],
     ['S&P 500 (SPY) YTD', pct(spy), 'benchmark for the leaderboards'],
     ['Insider buys (latest)', insBuys.length.toLocaleString(), money(insBuys.reduce((s, i) => s + i.value, 0)) + ' bought on the open market'],
   ].map(k => `<div class="kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="s">${k[2]}</div></div>`).join('');
@@ -770,7 +806,7 @@ function renderLeaders() {
   const ms = memberStats().filter(m => m.priced >= 3 && m.score != null).sort((a, b) => b.score - a.score).slice(0, 15);
   table($('#t-members'), [['#', 'rank'], ['Member'], ['Trades', 'r'], ['Est. volume', 'r'], ['Return', 'r'], ['vs SPY', 'r'], ['Best pick']],
     ms.map((m, i) => `<tr><td class="rank">${i + 1}</td><td>${memberLink(m.member)}<div class="sm mut">${esc(m.state)} · ${m.buys} buys, ${m.sells} sells</div></td><td class="r">${m.n}</td><td class="r">${money(m.vol)}</td><td class="r"><b>${pct(m.score)}</b></td><td class="r">${spy != null ? pct(m.score - spy) : '–'}</td><td class="nw">${m.best ? `<span class="tk">${esc(m.best.t.ticker)}</span> ${pct(m.best.sc)}` : '–'}</td></tr>`),
-    S.trades.length ? 'Waiting for prices…' : 'Loading House filings…');
+    S.trades.length ? waitPrices() : 'Loading House filings…');
 
   const invs = S.investors.map(v => ({ v, ...investorYtd(v) })).sort((a, b) => (b.ret ?? -9) - (a.ret ?? -9));
   table($('#t-invytd'), [['#', 'rank'], ['Investor'], ['Portfolio', 'r'], ['As of'], ['YTD est.', 'r'], ['vs SPY', 'r']],
@@ -779,7 +815,7 @@ function renderLeaders() {
   const best = yr.filter(t => isStockTrade(t) && t.kind === 'Buy').map(t => ({ t, r: sinceReturn(t.ticker, t.iso) })).filter(x => x.r != null).sort((a, b) => b.r - a.r).slice(0, 12);
   table($('#t-besttrades'), [['Member'], ['Ticker'], ['Bought'], ['Amount', 'r'], ['Since', 'r']],
     best.map(x => `<tr><td>${memberLink(x.t.member)}</td><td class="tk">${esc(x.t.ticker)}</td><td class="nw sm">${fmtDate(x.t.iso)}</td><td class="r nw sm">${money(x.t.low)}–${x.t.high ? money(x.t.high) : '+'}</td><td class="r"><b>${pct(x.r)}</b></td></tr>`),
-    S.trades.length ? 'Waiting for prices…' : 'Loading House filings…');
+    S.trades.length ? waitPrices() : 'Loading House filings…');
 
   const hot = new Map();
   for (const t of yr) if (isStockTrade(t) && t.kind === 'Buy') { const h = hot.get(t.ticker) || { tk: t.ticker, n: 0, who: new Set(), vol: 0 }; h.n++; h.who.add(t.member); h.vol += mid(t); hot.set(t.ticker, h); }
@@ -810,7 +846,7 @@ function renderCongress() {
     return (va > vb ? 1 : va < vb ? -1 : 0) * dir;
   });
   const paper = (S.paper || 0) + (S.senPaper || 0);
-  $('#congress-sub').textContent = `${rows.length.toLocaleString()} trades shown from ${S.filings} House and ${S.senFilings || 0} Senate filings this year` + (paper ? ` · ${paper} scanned paper filings can't be read` : '') + (S.failed ? ` · ${S.failed} filings failed to load` : '');
+  $('#congress-sub').textContent = `${rows.length.toLocaleString()} trades shown from ${S.filings || 0} House${S.senFilings ? ` and ${S.senFilings} Senate` : ''} filings this year` + (paper ? ` · ${paper} scanned paper filings can't be read` : '') + (S.failed ? ` · ${S.failed} filings failed to load` : '');
   const shown = rows.slice(0, S.congressLimit);
   const arrow = k => S.csort.key === k ? (S.csort.dir > 0 ? ' ▲' : ' ▼') : '';
   table($('#t-congress'), [[`<span data-sort="iso">Traded${arrow('iso')}</span>`, 'sort'], [`<span data-sort="member">Member${arrow('member')}</span>`, 'sort'], ['Asset'], ['Type'], [`<span data-sort="amt">Amount${arrow('amt')}</span>`, 'sort r'], [`<span data-sort="ret">Since trade${arrow('ret')}</span>`, 'sort r'], [`<span data-sort="filed">Filed${arrow('filed')}</span>`, 'sort'], ['']],
@@ -898,6 +934,7 @@ async function pollOnce(name, fn) {
 }
 const ago = t => { if (!t) return '–'; const s = Math.round((Date.now() - t) / 1000); return s < 60 ? s + 's ago' : Math.floor(s / 60) + 'm ' + (s % 60) + 's ago'; };
 function liveTick() {
+  if (STATIC) { staticBadge(); document.title = (LIVE.unseen && document.hidden ? `(${LIVE.unseen}) ` : '') + 'GovStocks'; return; }
   const badge = $('#livebadge');
   badge.classList.toggle('on', LIVE.on);
   if (LIVE.on) {
@@ -987,6 +1024,12 @@ function memberProfileHtml(name) {
 
 // Insiders: each Form 4 states how many shares they own after the transaction, so we can build their real holdings
 async function loadInsiderProfile(p) {
+  if (STATIC) {
+    // the published site has no proxy to read this person's whole filing history: show what is in the data and link to EDGAR
+    p.data = { static: true, name: p.name, rows: S.insiders.filter(i => i.ownerCik === String(p.cik)) };
+    renderProfile();
+    return;
+  }
   try {
     const sub = await getJSON(`https://data.sec.gov/submissions/CIK${String(p.cik).padStart(10, '0')}.json`, 21600);
     const r = sub.filings.recent, picks = [];
@@ -1033,6 +1076,14 @@ function insiderProfileHtml(p) {
   const head = name => `<div class="phead"><div class="avatar">${esc(initials(name))}</div><div><h1>${esc(name)}</h1><div class="mut">Company insider · SEC filer ${esc(p.cik)}</div></div></div>`;
   if (!p.data) return head(p.name) + '<div class="card empty">Loading this insider\'s SEC filings…</div>';
   if (p.data.error) return head(p.name) + `<div class="card empty">Couldn't load filings: ${esc(p.data.error)}</div>`;
+  if (p.data.static) {
+    const rows = p.data.rows.slice().sort((a, b) => b.ts.localeCompare(a.ts));
+    const edgar = `https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${encodeURIComponent(p.cik)}&type=4&owner=include&count=40`;
+    return head(p.name) + `<div class="card"><h2>Recent movements</h2>
+      <div class="sub">Form 4 filings by this person in the last 30 days. <a href="${esc(edgar)}" target="_blank" rel="noopener">See their full filing history on SEC EDGAR</a></div>
+      <div class="tw"><table>${tableInner([['Date'], ['Company'], ['Move'], ['Shares', 'r'], ['Price', 'r'], ['Value', 'r'], ['']],
+        rows.map(i => `<tr><td class="nw sm">${fmtDate(i.iso)}</td><td><span class="tk">${esc(i.ticker)}</span> <span class="sm">${esc(i.issuer)}</span><div class="sm mut">${esc(i.role)}</div></td><td>${kindPill(i.kind)}</td><td class="r">${i.acquired ? '+' : '−'}${num(i.shares)}</td><td class="r">${i.price ? '$' + i.price.toFixed(2) : '–'}</td><td class="r">${i.value ? money(i.value) : '–'}</td><td><a class="sm" href="${esc(i.url)}" target="_blank" rel="noopener">Filing</a></td></tr>`), 'No movements in the last 30 days.')}</table></div></div>`;
+  }
   const d = p.data;
   const hs = d.holdings.map(h => { const px = h.ticker && S.prices[h.ticker] ? S.prices[h.ticker].last : null; return { ...h, px, value: px ? px * h.shares : null }; }).sort((a, b) => (b.value || 0) - (a.value || 0));
   const total = hs.reduce((s, h) => s + (h.value || 0), 0);
@@ -1070,6 +1121,7 @@ function showTab(name) {
   window.scrollTo(0, 0);
 }
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showTab(b.dataset.tab); });
+document.querySelector('footer [data-goto]').addEventListener('click', () => showTab('about'));
 document.addEventListener('click', e => {
   const m = e.target.closest('[data-member]');
   if (m) { openProfile({ type: 'member', name: m.dataset.member }); return; }
@@ -1091,10 +1143,80 @@ $('#f-chg').addEventListener('input', renderInvestors);
 $('#c-more').addEventListener('click', () => { S.congressLimit += 300; renderCongress(); });
 $('#refresh').addEventListener('click', () => { try { sessionStorage.setItem('gt-force', '1'); } catch {} location.reload(); });
 
+// ---------- published mode: read the files prepared by the data job ----------
+const DATA = { meta: null, checked: 0, err: null };
+const getData = async name => { const r = await fetch('data/' + name, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status + ' data/' + name); return r.json(); };
+const tradeKey = t => [t.docId, t.member, t.asset, t.date, t.kind, t.amountText, t.owner].join('|');
+const insKey = i => i.url + '|' + i.code;
+// mark rows that were not there before as new (shown highlighted in the Live tab)
+function markNew(rows, oldRows, key) {
+  if (!oldRows) return rows;
+  const had = new Set(oldRows.map(key)), now = Date.now();
+  const n = rows.filter(r => !had.has(key(r)));
+  n.forEach(r => { r.live = now; });
+  LIVE.unseen += n.length;
+  return rows;
+}
+async function loadStaticSources(meta, first) {
+  const prev = DATA.meta ? DATA.meta.sources : {};
+  const changed = name => first || !prev[name] || (meta.sources[name] || {}).lastOkAt !== prev[name].lastOkAt;
+  const jobs = [];
+  if (meta.sources.house && changed('house')) jobs.push(getData('congress.json').then(d => {
+    S.trades = markNew(d.trades.map(t => ({ ...t, live: 0 })), first ? null : S.trades, tradeKey);
+    Object.assign(S, { filings: d.filings, paper: d.paper, failed: d.failed, houseAnnual: d.houseAnnual });
+  }));
+  if (meta.sources.insiders && changed('insiders')) jobs.push(getData('insiders.json').then(d => {
+    S.insiders = markNew(d.insiders.map(i => ({ ...i, live: 0 })), first ? null : S.insiders, insKey);
+  }));
+  if (meta.sources.investors && changed('investors')) jobs.push(getData('investors.json').then(d => { S.investors = d.investors; }));
+  if (meta.sources.prices && changed('prices')) jobs.push(getData('prices.json').then(d => { S.prices = d.prices; }));
+  const res = await Promise.allSettled(jobs);
+  const bad = res.find(r => r.status === 'rejected');
+  if (bad) throw bad.reason;
+  DATA.meta = meta;
+}
+async function checkData() {
+  try {
+    const meta = await getData('meta.json');
+    if (!DATA.meta || meta.generatedAt !== DATA.meta.generatedAt) { await loadStaticSources(meta, !DATA.meta); render(); }
+    DATA.err = null;
+  } catch (e) { DATA.err = e.message; console.warn('data', e); }
+  DATA.checked = Date.now();
+  liveTick();
+}
+const minsAgo = iso => { const m = Math.round((Date.now() - Date.parse(iso)) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.floor(m / 60) + ' h ago' : Math.floor(m / 1440) + ' d ago'; };
+function staticBadge() {
+  const badge = $('#livebadge'), m = DATA.meta;
+  if (!m) { $('#livetext').textContent = DATA.err ? 'Data unavailable' : 'Loading…'; return; }
+  const fresh = Date.now() - Date.parse(m.generatedAt) < 45 * 60000 && !DATA.err;
+  badge.classList.toggle('on', fresh);
+  $('#livetext').innerHTML = `${fresh ? '<b>LIVE</b> ' : ''}Updated ${minsAgo(m.generatedAt)}`;
+  const names = { house: 'House filings', insiders: 'Insider filings', investors: '13F filings', prices: 'Prices' };
+  badge.title = Object.entries(m.sources).map(([k, s]) => `${names[k] || k}: ${s.status === 'ok' ? 'updated ' + minsAgo(s.lastOkAt) : 'problem (' + s.error + '), last good update ' + (s.lastOkAt ? minsAgo(s.lastOkAt) : 'never')}`).join('\n') +
+    (DATA.err ? `\nCouldn't check for updates: ${DATA.err}` : '\nChecks for new data every minute.');
+}
+
+async function bootStatic(meta) {
+  STATIC = true;
+  document.body.classList.add('static');
+  loadPrices = async () => {};   // prices come only from data/prices.json
+  $('#refresh').classList.add('hide');
+  $('#f-chamber').classList.add('hide');
+  renderAll();
+  try { await loadStaticSources(meta, true); DATA.checked = Date.now(); }
+  catch (e) { DATA.err = e.message; $('#live-sub').textContent = 'The data did not load. Reload the page to try again.'; console.error(e); }
+  renderAll();
+  staticBadge();
+  setInterval(checkData, 60000);
+}
+
 // ---------- boot ----------
 (async function boot() {
+  const meta = await fetch('data/meta.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
+  if (meta && meta.sources) return bootStatic(meta);
   renderAll();
   const fail = (id, e) => { console.error(e); prog(id, 'failed: ' + e.message, 1, 1, 'err'); };
+  try { await loadLocalLibs(); } catch (e) { fail('Congress', e); }
   // three independent chains; each fetches prices for its own tickers as soon as it has them
   await Promise.all([
     loadPrices(['SPY']),

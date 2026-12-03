@@ -120,6 +120,15 @@ Recomendación: empezar con **A**. Si hace falta más rapidez o hay bloqueos, pa
 - **Falta en la Fase 1:** precios (pendiente de proveedor), perfiles de directivos bajo demanda y, más adelante, el Senado.
 - **Siguiente:** Fase 2 (que `app/index.html` lea `data/*.json`) y la tarea programada de GitHub Actions.
 
+### Estado (02-12-2026): Fase 2 empezada
+
+- `app/index.html` tiene ahora dos modos. Con `start.ps1` funciona igual que antes. Publicada junto a `data/`, lee los archivos preparados, consulta `meta.json` cada minuto y muestra "Updated X min ago" y las filas nuevas.
+- Sin Senado ni precios en la versión publicada. Las clasificaciones por rentabilidad quedan vacías hasta tener un proveedor de precios.
+- Añadidos en About: aviso de que no es asesoramiento, condiciones de uso, privacidad y retraso de las declaraciones. Pie de página con el aviso. **Conviene que un abogado revise estos textos antes de lanzar.**
+- Revisado en móvil (375 px).
+- `job/build-site.js` arma `site/`. Borrador de GitHub Actions en `.github/workflows/update-data.yml` (solo manual por ahora).
+- **Decisiones pendientes:** dónde alojarla y si el repositorio pasa a público (ver abajo), y el proveedor de precios.
+
 ### Conflicto entre las decisiones 1 y 4
 
 Según una búsqueda del 27-11-2026, ningún proveedor conocido permite mostrar precios en una web comercial con su plan gratuito. Los planes gratis de Alpha Vantage, Twelve Data, Tiingo, Marketstack, EODHD, Finnhub y Massive (antes Polygon.io) son para uso personal, interno o no comercial. Algunos planes baratos sí incluyen uso comercial (por ejemplo, el plan de 9,99 $/mes de Marketstack, según una comparativa), pero los planes con derechos de "display & redistribution" pueden ser mucho más caros. Las fuentes son blogs de comparativas y no coinciden en todo: hay que leer las condiciones actuales de cada proveedor antes de elegir.

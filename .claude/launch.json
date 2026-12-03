@@ -4,8 +4,25 @@
     {
       "name": "gov-tracker",
       "runtimeExecutable": "powershell",
-      "runtimeArgs": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "start.ps1", "-NoBrowser"],
+      "runtimeArgs": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "start.ps1",
+        "-NoBrowser"
+      ],
       "port": 8787
+    },
+    {
+      "name": "site",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "job/serve-site.js",
+        "site",
+        "8792"
+      ],
+      "port": 8792
     }
   ]
 }

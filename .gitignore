@@ -14,3 +14,4 @@ job/.cache/
 
 # Ajustes privados (correo de contacto para la SEC)
 config.local.json
+site/

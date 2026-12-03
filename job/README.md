@@ -41,3 +41,18 @@ La primera ejecución de `house` lee todos los PDF del año (unos minutos). Las 
 - `run.js`: decide qué fuentes tocan, escribe los JSON y `meta.json`.
 - `sources/house.js`, `sources/insiders.js`, `sources/investors.js`: copias de las funciones `load…`/`parse…` de `app/index.html`, adaptadas a Node. Si cambias un analizador en la app, cámbialo también aquí y sube su `PARSER_VERSION` para que se vuelvan a leer los informes guardados en caché.
 - `lib/util.js`: descargas con caché y límite de la SEC, y lectura de XML.
+
+## Armar y probar la web
+
+```powershell
+node build-site.js
+node serve-site.js
+```
+
+`build-site.js` crea `site/` con `app/index.html` y una copia de `data/*.json`. `serve-site.js` la sirve en http://localhost:8792 (también está en `.claude/launch.json` como `site`).
+
+La página detecta sola en qué modo está: si encuentra `data/meta.json` junto a ella, lee los archivos preparados y consulta `meta.json` cada minuto (las filas nuevas salen marcadas como NEW). Si no, como con `start.ps1`, descarga y lee los informes ella misma.
+
+## Tarea automática (GitHub Actions)
+
+`.github/workflows/update-data.yml` ejecuta el proceso, arma la web y la publica en GitHub Pages. Se ejecuta cada 15 minutos (y a mano desde la pestaña Actions). Usa el secret `GOVSTOCKS_UA` del repositorio para el correo de la SEC. Los datos y la caché pasan de una ejecución a otra con `actions/cache`.
