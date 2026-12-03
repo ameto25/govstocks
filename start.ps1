@@ -13,6 +13,9 @@ New-Item -ItemType Directory -Force $CacheDir | Out-Null
 
 $cfg = Get-Content $CfgPath -Raw | ConvertFrom-Json
 $UA  = $cfg.userAgent
+# config.local.json (not in git) holds private settings such as the real contact email for the SEC
+$LocalCfg = Join-Path $Root 'config.local.json'
+if (Test-Path $LocalCfg) { $loc = Get-Content $LocalCfg -Raw | ConvertFrom-Json; if ($loc.userAgent) { $UA = $loc.userAgent } }
 $Allowed = @('disclosures-clerk.house.gov', 'data.sec.gov', 'www.sec.gov',
              'query1.finance.yahoo.com', 'query2.finance.yahoo.com')
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12

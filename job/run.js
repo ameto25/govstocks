@@ -8,7 +8,7 @@
 //
 // Usage: node run.js [house] [insiders] [investors] [--force] [--out <dir>] [--cache <dir>]
 //   With no source names, runs all that are due (13F at most once every 20 hours unless --force).
-//   User-Agent for the SEC: env GOVSTOCKS_UA, else "userAgent" in config.json.
+//   User-Agent for the SEC: env GOVSTOCKS_UA, else "userAgent" in config.local.json, else in config.json.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -38,7 +38,9 @@ async function writeJSON(name, obj, pretty) {
 
 const config = await readJSON(path.join(ROOT, 'config.json'));
 if (!config) { console.error('config.json not found or invalid'); process.exit(2); }
-const ua = process.env.GOVSTOCKS_UA || config.userAgent;
+// config.local.json (not in git) holds private settings such as the real contact email for the SEC
+const local = (await readJSON(path.join(ROOT, 'config.local.json'))) || {};
+const ua = process.env.GOVSTOCKS_UA || local.userAgent || config.userAgent;
 if (!ua || /example\.com/i.test(ua)) log('WARNING: the SEC asks for a real contact email in the User-Agent. Set GOVSTOCKS_UA or "userAgent" in config.json.');
 
 await fs.mkdir(OUT, { recursive: true });

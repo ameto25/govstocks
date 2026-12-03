@@ -11,3 +11,6 @@ snapshot-out/
 # Salida y caché del proceso de datos (job/)
 data/
 job/.cache/
+
+# Ajustes privados (correo de contacto para la SEC)
+config.local.json

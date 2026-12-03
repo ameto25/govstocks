@@ -25,7 +25,7 @@ node run.js
 - `node run.js insiders`: solo una fuente (`house`, `insiders`, `investors`).
 - `--force`: actualiza también los 13F aunque se hayan actualizado hace menos de 20 horas.
 - `--out <carpeta>` y `--cache <carpeta>`: cambian dónde se guardan los datos (por defecto `data/`) y la caché (por defecto `job/.cache/`).
-- El correo de contacto para la SEC sale de la variable `GOVSTOCKS_UA` o, si no existe, del `userAgent` de `config.json`. Mientras sea `admin@example.com` el proceso avisa.
+- El correo de contacto para la SEC sale de la variable `GOVSTOCKS_UA`; si no existe, del `userAgent` de `config.local.json` (archivo privado, fuera de git); y si tampoco, del de `config.json`. Mientras sea `admin@example.com` el proceso avisa.
 
 La primera ejecución de `house` lee todos los PDF del año (unos minutos). Las siguientes solo leen los nuevos: cada PDF, Form 4 y 13F ya leído queda en `job/.cache/` y no se vuelve a descargar. En GitHub Actions habrá que conservar esa carpeta entre ejecuciones (`actions/cache`).
 
