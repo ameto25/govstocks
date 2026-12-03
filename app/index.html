@@ -1174,6 +1174,13 @@ async function loadStaticSources(meta, first) {
   const bad = res.find(r => r.status === 'rejected');
   if (bad) throw bad.reason;
   DATA.meta = meta;
+  syncLeadersTab(meta);
+}
+// the leaderboards are all about returns: hide that tab until the published data includes prices
+function syncLeadersTab(meta) {
+  const on = !!(meta.sources.prices && meta.sources.prices.count);
+  $('#tabs [data-tab="leaders"]').classList.toggle('hide', !on);
+  if (!on && !$('#tab-leaders').classList.contains('hide')) showTab('live');
 }
 async function checkData() {
   try {
@@ -1202,6 +1209,7 @@ async function bootStatic(meta) {
   loadPrices = async () => {};   // prices come only from data/prices.json
   $('#refresh').classList.add('hide');
   $('#f-chamber').classList.add('hide');
+  syncLeadersTab(meta);
   renderAll();
   try { await loadStaticSources(meta, true); DATA.checked = Date.now(); }
   catch (e) { DATA.err = e.message; $('#live-sub').textContent = 'The data did not load. Reload the page to try again.'; console.error(e); }

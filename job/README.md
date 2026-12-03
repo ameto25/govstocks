@@ -49,7 +49,7 @@ node build-site.js
 node serve-site.js
 ```
 
-`build-site.js` crea `site/` con `app/index.html` y una copia de `data/*.json`. `serve-site.js` la sirve en http://localhost:8792 (también está en `.claude/launch.json` como `site`).
+`build-site.js` crea `site/` con `app/index.html` y una copia de `data/*.json`. Mientras sea una beta añade `noindex` para que los buscadores no la indexen; con `--index` no lo añade. `serve-site.js` la sirve en http://localhost:8792 (también está en `.claude/launch.json` como `site`).
 
 La página detecta sola en qué modo está: si encuentra `data/meta.json` junto a ella, lee los archivos preparados y consulta `meta.json` cada minuto (las filas nuevas salen marcadas como NEW). Si no, como con `start.ps1`, descarga y lee los informes ella misma.
 

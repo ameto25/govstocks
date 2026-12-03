@@ -16,7 +16,15 @@ if (!files.includes('meta.json')) { console.error(`No meta.json in ${DATA}: run 
 
 await fs.rm(OUT, { recursive: true, force: true });
 await fs.mkdir(path.join(OUT, 'data'), { recursive: true });
-await fs.copyFile(path.join(ROOT, 'app', 'index.html'), path.join(OUT, 'index.html'));
+// Beta: keep search engines out until launch. Pass --index (also in the workflow) when the site is ready to be found.
+const INDEX = args.includes('--index');
+let page = await fs.readFile(path.join(ROOT, 'app', 'index.html'), 'utf8');
+if (!INDEX) {
+  const tag = '<meta name="viewport" content="width=device-width, initial-scale=1">';
+  if (!page.includes(tag)) { console.error('build-site: viewport tag not found in app/index.html, cannot add noindex'); process.exit(2); }
+  page = page.replace(tag, tag + '\n<meta name="robots" content="noindex, nofollow">');
+}
+await fs.writeFile(path.join(OUT, 'index.html'), page);
 for (const f of files) await fs.copyFile(path.join(DATA, f), path.join(OUT, 'data', f));
 // static hosts: don't run Jekyll on GitHub Pages, and never cache the data files for long
 await fs.writeFile(path.join(OUT, '.nojekyll'), '');
